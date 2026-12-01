@@ -145,7 +145,7 @@ At this stage, your working directory structure should look like this:
 └── run.sh
 ```
 
-If that is the case, we are good. The three trees in `02_RESULTS` are the phylogenetic trees that gave us the outputs on this page (more on them at the IQ-TREE steps below). The genomes and the databases are too large for the repository, so you will download them in the next section.
+If that is the case, we are good. The three trees in `02_RESULTS` are the phylogenetic trees that gave us the outputs on this page (more on them at the IQ-TREE steps below).
 
 Since `run.sh` and the scripts in `00_SCRIPTS` call other scripts directly (for instance, `PGG_WORKFLOW_MASTER.sh` runs `PGG_SPECIES_RUN.sh` for every genus), all of them need to be executable. Depending on how the files reached your computer (e.g., as a ZIP archive, or through a file system that does not keep file permissions), this permission may be missing, so please set it once:
 
@@ -153,17 +153,16 @@ Since `run.sh` and the scripts in `00_SCRIPTS` call other scripts directly (for 
 chmod +x run.sh 00_SCRIPTS/*.py 00_SCRIPTS/*.sh
 ```
 
-The file `run.sh` contains all commands on this page in the order we ran them, starting with the `conda create` command for `henoch_et_al_2026` above. So instead of following the sections below step by step, you can also run the entire workflow in one go (this will take a while, since it annotates 56 genomes, builds six pangenome graphs, and downloads two long-read co-assemblies of about 2 GB each). Like the sections below, `run.sh` needs the genomes in `01_DATA`, so download them first as described in the [next section](#building-the-pangenome-graphs) (or our databases, as described in its [quick start](#quick-start-download-our-databases)). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
+The genomes and the databases are too large for the repository, so they come as two separate downloads. Please download only one of them:
 
-```bash
-bash run.sh
-```
+* **the genomes**, if you want to build the pangenome graphs yourself (this takes a few hours), as described in [downloading the genomes](#downloading-the-genomes) and [building the pangenome graphs](#building-the-pangenome-graphs), or
+* **our databases**, if you would rather start from the pangenome graphs we used in our study, as described in the [quick start](#quick-start-download-our-databases).
 
-## Building the pangenome graphs
+Both archives unpack into a new folder `01_DATA` in your work directory.
 
-If you would rather download our pangenome graphs than build them, you can skip to the [quick start](#quick-start-download-our-databases) at the end of this section.
+### Downloading the genomes
 
-To build them, first download the genomes of the six *Pelagibacterales* genera, among them the 29 *Undatipelagibacter* genomes our study focuses on. The archive unpacks into a new folder `01_DATA` in your work directory:
+The genomes of the six *Pelagibacterales* genera, among them the 29 *Undatipelagibacter* genomes our study focuses on, are in this archive:
 
 ```bash
 curl -L https://cloud.uol.de/public.php/dav/files/pGaeW5qdPPBry3x \
@@ -192,7 +191,50 @@ This gives you one folder per genus, with its genomes in `fna`:
     └── fna                 (3 genomes)
 ```
 
-The script `PGG_WORKFLOW_MASTER.sh` turns every genus folder into a pangenome graph by running `PGG_SPECIES_RUN.sh` on it, which goes through the following stages:
+The section [building the pangenome graphs](#building-the-pangenome-graphs) below turns them into pangenome graphs.
+
+### Quick start: download our databases
+
+If you would rather start from the databases we used in our study, download them instead of the genomes. For each of the six genera, the archive holds the folders `02_CONTIGS`, `03_PAN`, `06_PANGRAPH` and `07_SUMMARY`:
+
+```bash
+# download and unpack the databases
+curl -L https://cloud.uol.de/public.php/dav/files/xMNEMjQ5AHJS5yj \
+     -o PGG-DATABASES.tar.gz
+tar -xzf PGG-DATABASES.tar.gz && rm PGG-DATABASES.tar.gz
+
+conda activate anvio-dev
+
+# migrate all databases in case anvi'o had any database updates in between
+anvi-migrate 01_DATA/*/02_CONTIGS/*.db \
+             01_DATA/*/03_PAN/*.db \
+             01_DATA/*/06_PANGRAPH/*.db \
+             --migrate-quickly
+
+# re-create the external genomes files, so that they point to the
+# contigs databases in your work directory
+for genus in 01_DATA/*/
+do
+    anvi-script-gen-genomes-file --input-dir "${genus}02_CONTIGS" \
+                                 -o "${genus}external-genomes.txt"
+done
+```
+
+If you run `run.sh` afterwards, it does not build the pangenome graphs again, since `PGG_WORKFLOW_MASTER.sh` only builds the genera with genomes in `fna`. So if you use the quick start, do not download the genomes as well.
+
+### Running the entire workflow in one go
+
+The file `run.sh` contains all commands on this page in the order we ran them, starting with the `conda create` command for `henoch_et_al_2026` above. So once the genomes or our databases are in `01_DATA`, you can also run the entire workflow in one go instead of following the sections below step by step (starting from the genomes, this will take a while, since it annotates 56 genomes and builds six pangenome graphs; either way, it also downloads two long-read co-assemblies of about 2 GB each). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
+
+```bash
+bash run.sh
+```
+
+## Building the pangenome graphs
+
+If you downloaded our databases in the [quick start](#quick-start-download-our-databases), your pangenome graphs are already in place, and you can continue with [visualizing the pangenome graph](#visualizing-the-undatipelagibacter-pangenome-graph).
+
+Otherwise, the script `PGG_WORKFLOW_MASTER.sh` turns every genus folder of the genomes you downloaded into a pangenome graph by running `PGG_SPECIES_RUN.sh` on it, which goes through the following stages:
 
 * **ani**: drops genomes that are identical to another genome (`PGG_DEDUPLICATE.py`) and computes the average nucleotide identity between all others ({% include PROGRAM name="anvi-compute-genome-similarity" %} with fastANI). We skip the ANI filter (`--skip ani-filter`), so every genome goes into the pangenome graph,
 * **reorient**: makes every genome start with its own DnaA gene ({% include PROGRAM name="anvi-reorient-genomes" %}),
@@ -247,35 +289,6 @@ Once it is done, every genus folder looks like this one (the logs of every step 
 ```
 
 If that is the case, you are ready.
-
-### Quick start: download our databases
-
-Building the pangenome graphs takes a few hours. If you would rather start from the databases we used in our study, you can download them instead of the genomes, and skip `PGG_WORKFLOW_MASTER.sh`. For each of the six genera, the archive holds the folders `02_CONTIGS`, `03_PAN`, `06_PANGRAPH` and `07_SUMMARY`, and it unpacks into a new folder `01_DATA` in your work directory:
-
-```bash
-# download and unpack the databases
-curl -L https://cloud.uol.de/public.php/dav/files/xMNEMjQ5AHJS5yj \
-     -o PGG-DATABASES.tar.gz
-tar -xzf PGG-DATABASES.tar.gz && rm PGG-DATABASES.tar.gz
-
-conda activate anvio-dev
-
-# migrate all databases in case anvi'o had any database updates in between
-anvi-migrate 01_DATA/*/02_CONTIGS/*.db \
-             01_DATA/*/03_PAN/*.db \
-             01_DATA/*/06_PANGRAPH/*.db \
-             --migrate-quickly
-
-# re-create the external genomes files, so that they point to the
-# contigs databases in your work directory
-for genus in 01_DATA/*/
-do
-    anvi-script-gen-genomes-file --input-dir "${genus}02_CONTIGS" \
-                                 -o "${genus}external-genomes.txt"
-done
-```
-
-If you run `run.sh` afterwards, it does not build the pangenome graphs again, since `PGG_WORKFLOW_MASTER.sh` only builds the genera with genomes in `fna`. So if you use the quick start, do not download the genomes as well. The phylogenetic trees we used are already in your clone of the repository (see the notes at the IQ-TREE steps below).
 
 ## Visualizing the _Undatipelagibacter_ pangenome graph
 
@@ -433,6 +446,50 @@ python3 00_SCRIPTS/functional_distribution_clustering.py \
 At the same time the script generates the related supplementary figure, showing the difference in distribution patterns between the backbone and variable regions, as well as the different pangenome graph artifacts. This is a useful sanity check that confirms the broad functional divergence between backbone and variable regions.
 
 {% include IMAGE path="images/functional_distribution_by_artifact.png" width="50" %}
+
+## Variable regions shared across genera
+
+__Figure 3__ of the paper shows a variable region that the pangenome graphs of all six *Pelagibacterales* genera share. The script [pvr_finder.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/pvr_finder.py) searches the combined tables of all genera for such regions in two steps. First, it compares the functional content of every region with every region of the other genera: a pair passes when the COG24 categories of their gene calls are similar enough (one minus their Hellinger distance is at least `--similarity-threshold`, here 0.75) and both regions have at least five SynGCs. Second, it compares the surroundings of the pairs that passed: a pair passes when the ten graph positions upstream and downstream of both regions share at least three COG24 functions. A candidate is a set of regions, one per genus, in which every pair passed both steps.
+
+```bash
+python3 00_SCRIPTS/pvr_finder.py \
+        --similarity-threshold 0.75 \
+        -g 02_RESULTS/GENESxSYNGCs_combined.txt \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        -r 02_RESULTS/REGIONS_combined.txt \
+        -d 02_RESULTS/PVR \
+        -pw 6.27 \
+        -ph 6.27 \
+        --max_categories 11 \
+        --color_species Undatipelagibacter \
+        --font "Helvetica Neue"
+```
+
+```no-copy
+loaded 6 species: Atlantikopelagibacter (1 component), Coralipelagibacter (1 component), Fontibacterium (1 component), Pelagibacter (1 component), Undatipelagibacter (1 component), Xanthinipelagibacter (1 component) (1752 regions, 14774 SynGCs, 83349 gene calls)
+warning: 219 of 219 RNA SynGCs have no Transfer_RNAs annotation; in the flanks and function lists they all count as one and the same function, 'RNA'
+ORI (KOfam K02313) x position per species and component: Atlantikopelagibacter 1: 0, Xanthinipelagibacter 1: 0, Coralipelagibacter 1: 0, Fontibacterium 1: 0, Pelagibacter 1: 0, Undatipelagibacter 1: 0
+02_RESULTS/PVR/region_distribution.tsv: 1727 rows
+02_RESULTS/PVR/similar_regions.tsv: 276 rows
+02_RESULTS/PVR/similar_flanks.tsv: 35285 rows
+02_RESULTS/PVR/pvr_candidates.tsv: 1 rows
+02_RESULTS/PVR/pvr_candidates.svg/.png: 1 candidates on 1 pages (pvr_candidates)
+```
+
+The search finds a single candidate, the variable region in __Figure 3__. For each genus, `02_RESULTS/PVR/pvr_candidates.tsv` lists the region, its size, its distance from the origin of replication (the DnaA SynGC, which is at the start of every graph since the workflow reoriented every genome to start with DnaA), and its functions:
+
+|**genus**|**region**|**SynGCs**|**graph positions from the ORI**|
+|:--|--:|--:|--:|
+|*Atlantikopelagibacter*|10|176|146|
+|*Coralipelagibacter*|28|199|177|
+|*Fontibacterium*|48|240|248|
+|*Pelagibacter*|52|552|190|
+|*Undatipelagibacter*|32|978|209|
+|*Xanthinipelagibacter*|14|175|130|
+
+The script also draws the COG24 categories of the gene calls of the candidate region in every genus, colored the same way as the functional figures of *Undatipelagibacter* above:
+
+{% include IMAGE path="images/pvr_candidates.png" width="70" caption="The COG24 categories of the gene calls of the variable region shared by six Pelagibacterales genera (Supplementary Figure 3 in the manuscript)." %}
 
 ## Metrics of the pangenome graph
 
@@ -692,50 +749,6 @@ The same procedure can in principle be applied to any other variable region of i
 The prediction of the protein structures in the upper-part of __Figure 5__ was carried out on an high performance computing cluster with Colabfold and are not part of this reproducible workflow. In case you want to still reproduce these structures, all amino acid sequences for the genes in region #152 are included in `02_RESULTS/Undatipelagibacter/SIMILARITY-PER-POSITION/position_1300_aa.fa` and instructions on how to run Colabfold can be found [here](https://github.com/sokrypton/colabfold).
 
 An onine, ready-to-use version of Colabfold is also available [here](https://colab.research.google.com/github/sokrypton/ColabFold/blob/main/AlphaFold2.ipynb).
-
-## Variable regions shared across genera
-
-__Figure 3__ of the paper shows a variable region that the pangenome graphs of all six *Pelagibacterales* genera share. The script [pvr_finder.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/pvr_finder.py) searches the combined tables of all genera for such regions in two steps. First, it compares the functional content of every region with every region of the other genera: a pair passes when the COG24 categories of their gene calls are similar enough (one minus their Hellinger distance is at least `--similarity-threshold`, here 0.75) and both regions have at least five SynGCs. Second, it compares the surroundings of the pairs that passed: a pair passes when the ten graph positions upstream and downstream of both regions share at least three COG24 functions. A candidate is a set of regions, one per genus, in which every pair passed both steps.
-
-```bash
-python3 00_SCRIPTS/pvr_finder.py \
-        --similarity-threshold 0.75 \
-        -g 02_RESULTS/GENESxSYNGCs_combined.txt \
-        -s 02_RESULTS/SYNGCs_combined.txt \
-        -r 02_RESULTS/REGIONS_combined.txt \
-        -d 02_RESULTS/PVR \
-        -pw 6.27 \
-        -ph 6.27 \
-        --max_categories 11 \
-        --color_species Undatipelagibacter \
-        --font "Helvetica Neue"
-```
-
-```no-copy
-loaded 6 species: Atlantikopelagibacter (1 component), Coralipelagibacter (1 component), Fontibacterium (1 component), Pelagibacter (1 component), Undatipelagibacter (1 component), Xanthinipelagibacter (1 component) (1752 regions, 14774 SynGCs, 83349 gene calls)
-warning: 219 of 219 RNA SynGCs have no Transfer_RNAs annotation; in the flanks and function lists they all count as one and the same function, 'RNA'
-ORI (KOfam K02313) x position per species and component: Atlantikopelagibacter 1: 0, Xanthinipelagibacter 1: 0, Coralipelagibacter 1: 0, Fontibacterium 1: 0, Pelagibacter 1: 0, Undatipelagibacter 1: 0
-02_RESULTS/PVR/region_distribution.tsv: 1727 rows
-02_RESULTS/PVR/similar_regions.tsv: 276 rows
-02_RESULTS/PVR/similar_flanks.tsv: 35285 rows
-02_RESULTS/PVR/pvr_candidates.tsv: 1 rows
-02_RESULTS/PVR/pvr_candidates.svg/.png: 1 candidates on 1 pages (pvr_candidates)
-```
-
-The search finds a single candidate, the variable region in __Figure 3__. For each genus, `02_RESULTS/PVR/pvr_candidates.tsv` lists the region, its size, its distance from the origin of replication (the DnaA SynGC, which is at the start of every graph since the workflow reoriented every genome to start with DnaA), and its functions:
-
-|**genus**|**region**|**SynGCs**|**graph positions from the ORI**|
-|:--|--:|--:|--:|
-|*Atlantikopelagibacter*|10|176|146|
-|*Coralipelagibacter*|28|199|177|
-|*Fontibacterium*|48|240|248|
-|*Pelagibacter*|52|552|190|
-|*Undatipelagibacter*|32|978|209|
-|*Xanthinipelagibacter*|14|175|130|
-
-The script also draws the COG24 categories of the gene calls of the candidate region in every genus, colored the same way as the functional figures of *Undatipelagibacter* above:
-
-{% include IMAGE path="images/pvr_candidates.png" width="70" caption="The COG24 categories of the gene calls of the variable region shared by six Pelagibacterales genera (Supplementary Figure 3 in the manuscript)." %}
 
 ## Diving into the Skp rabbit hole
 
