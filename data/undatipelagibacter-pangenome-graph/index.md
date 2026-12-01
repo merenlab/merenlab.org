@@ -71,7 +71,7 @@ Reproduce our study requires a few simple steps to set things up, which will not
 
 This reproducible workflow assumes that you have access to a conda enviornment for the development version of anvi'o (`anvio-dev`), which you can install via [https://anvio.org/install/](https://anvio.org/install/#development-version).
 
-In addition to `anvio-dev`, the reproducible workflow requires a *second conda environment*, since some of the tools used below (such as `holoviews`) are not native to the anvio environment. To keep the two environments separate (so that the anvi'o stack stays intact and isolated from the analysis stack that is only used for downstream plotting and statistics), please run the following commands to generate a second conda enviornment. You don't need to create the conda environment if you want to run the complete workflow in a single command instead of following the guide one step at a time, because the environment creation command is included there, just start from the git cloning part in that case. 
+In addition to `anvio-dev`, the reproducible workflow requires a *second conda environment*, since some of the tools used below (such as `holoviews`) are not native to the anvio environment. To keep the two environments separate (so that the anvi'o stack stays intact and isolated from the analysis stack that is only used for downstream plotting and statistics), please run the following commands to generate a second conda enviornment. You need both environments, whether you follow the guide one step at a time or run the complete workflow in a single command with `run.sh`:
 
 ```bash
 # make sure you are not in the anvi'o environment:
@@ -224,7 +224,7 @@ If you run `run.sh` afterwards, it does not build the pangenome graphs again, si
 
 ### Running the entire workflow in one go
 
-The file `run.sh` contains all commands on this page in the order we ran them, starting with the `conda create` command for `henoch_et_al_2026` above. So once the genomes or our databases are in `01_DATA`, you can also run the entire workflow in one go instead of following the sections below step by step (starting from the genomes, this will take a while, since it annotates 56 genomes and builds six pangenome graphs; either way, it also downloads two long-read co-assemblies of about 2 GB each). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
+The file `run.sh` contains all commands on this page in the order we ran them, except for the setup steps above: it needs both conda environments, `anvio-dev` and `henoch_et_al_2026`, and does not create them. So once both environments exist and the genomes or our databases are in `01_DATA`, you can also run the entire workflow in one go instead of following the sections below step by step (starting from the genomes, this will take a while, since it annotates 56 genomes and builds six pangenome graphs; either way, it also downloads two long-read co-assemblies of about 2 GB each). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
 
 ```bash
 bash run.sh
