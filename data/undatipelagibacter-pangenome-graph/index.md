@@ -31,8 +31,8 @@ The purpose of this reproducible bioinformatics workflow is to give access to ad
 
 Here is a list of links for quick access to the raw and intermediate data used in our manuscript:
 
-* [FASTA files](https://cloud.uol.de/public.php/dav/files/FASTA-LINK-TOKEN) of the genomes of six *Pelagibacterales* genera, among them the 29 *Undatipelagibacter* genomes.
-* [Anvi'o databases](https://cloud.uol.de/public.php/dav/files/DATABASES-LINK-TOKEN) of all six genera: the contigs databases as annotated [digital microbe](https://www.nature.com/articles/s41597-024-03778-z) files, the genomes storage and pan-db of each pangenome, and the pan-graph-db and summary tables of each pangenome graph. You can visualize the *Undatipelagibacter* pangenome graph interactively at [https://merenlab.org/upg-interactive/](/upg-interactive/).
+* [FASTA files](https://cloud.uol.de/public.php/dav/files/pGaeW5qdPPBry3x) of the genomes of six *Pelagibacterales* genera, among them the 29 *Undatipelagibacter* genomes.
+* [Anvi'o databases](https://cloud.uol.de/public.php/dav/files/xMNEMjQ5AHJS5yj) of all six genera: the contigs databases as annotated [digital microbe](https://www.nature.com/articles/s41597-024-03778-z) files, the genomes storage and pan-db of each pangenome, and the pan-graph-db and summary tables of each pangenome graph. You can visualize the *Undatipelagibacter* pangenome graph interactively at [https://merenlab.org/upg-interactive/](/upg-interactive/).
 </div>
 
 {:.notice}
@@ -153,7 +153,7 @@ Since `run.sh` and the scripts in `00_SCRIPTS` call other scripts directly (for 
 chmod +x run.sh 00_SCRIPTS/*.py 00_SCRIPTS/*.sh
 ```
 
-The file `run.sh` contains all commands on this page in the order we ran them, starting with the `conda create` command for `henoch_et_al_2026` above. So instead of following the sections below step by step, you can also run the entire workflow in one go (this will take a while, since it annotates 68 genomes, builds six pangenome graphs, and downloads two long-read co-assemblies of about 2 GB each). Like the sections below, `run.sh` needs the genomes in `01_DATA`, so download them first as described in the [next section](#building-the-pangenome-graphs) (or our databases, as described in its [quick start](#quick-start-download-our-databases)). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
+The file `run.sh` contains all commands on this page in the order we ran them, starting with the `conda create` command for `henoch_et_al_2026` above. So instead of following the sections below step by step, you can also run the entire workflow in one go (this will take a while, since it annotates 56 genomes, builds six pangenome graphs, and downloads two long-read co-assemblies of about 2 GB each). Like the sections below, `run.sh` needs the genomes in `01_DATA`, so download them first as described in the [next section](#building-the-pangenome-graphs) (or our databases, as described in its [quick start](#quick-start-download-our-databases)). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
 
 ```bash
 bash run.sh
@@ -166,7 +166,7 @@ If you would rather download our pangenome graphs than build them, you can skip 
 To build them, first download the genomes of the six *Pelagibacterales* genera, among them the 29 *Undatipelagibacter* genomes our study focuses on. The archive unpacks into a new folder `01_DATA` in your work directory:
 
 ```bash
-curl -L https://cloud.uol.de/public.php/dav/files/FASTA-LINK-TOKEN \
+curl -L https://cloud.uol.de/public.php/dav/files/pGaeW5qdPPBry3x \
      -o PGG-GENOMES.tar.gz
 tar -xzf PGG-GENOMES.tar.gz && rm PGG-GENOMES.tar.gz
 ```
@@ -180,16 +180,16 @@ This gives you one folder per genus, with its genomes in `fna`:
 ├── Coralipelagibacter
 │   └── fna                 (4 genomes)
 ├── Fontibacterium
-│   └── fna                 (8 genomes)
+│   └── fna                 (6 genomes)
 ├── Pelagibacter
-│   └── fna                 (19 genomes)
+│   └── fna                 (11 genomes)
 ├── Undatipelagibacter
 │   └── fna                 (29 genomes)
 │       ├── HIMB122.fa
 │       ├── (...)
 │       └── HIMB1770.fa
 └── Xanthinipelagibacter
-    └── fna                 (5 genomes)
+    └── fna                 (3 genomes)
 ```
 
 The script `PGG_WORKFLOW_MASTER.sh` turns every genus folder into a pangenome graph by running `PGG_SPECIES_RUN.sh` on it, which goes through the following stages:
@@ -254,7 +254,7 @@ Building the pangenome graphs takes a few hours. If you would rather start from 
 
 ```bash
 # download and unpack the databases
-curl -L https://cloud.uol.de/public.php/dav/files/DATABASES-LINK-TOKEN \
+curl -L https://cloud.uol.de/public.php/dav/files/xMNEMjQ5AHJS5yj \
      -o PGG-DATABASES.tar.gz
 tar -xzf PGG-DATABASES.tar.gz && rm PGG-DATABASES.tar.gz
 
