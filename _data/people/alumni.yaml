@@ -1,3 +1,26 @@
+- alias: nithin
+  name: Nithin Joseph Simon
+  nick_name: Nithin
+  name_as_author: Nithin Joseph Simon
+  tenure_start: 10/2025
+  tenure_end: 10/2026
+  last_current_info_check: 2026
+  current_info: "looking for a PhD position in the field of computational biology and bioinformatics"
+  contributions: "During his time with our group, Nithin helped <a href='#avril-von-hoyningen-huene'>Avril</a> to make sense of her IsoSeq transcriptomic assemblies from her eukaryotic samples"
+  role: MSc Student
+  github: Nithin-js
+  avatar: bio-nithin.jpg
+  email: nithinjosephsimon@gmail.com
+  linkedin: nithin-joseph-simon-08b680335
+  orcid: 0009-0003-2170-2714
+  address: Helmholtz Institute for Functional Marine Biodiversity (HIFMB), Im Technologiepark 5, 26129 Oldenburg, Germany
+  bio: "I am a Masters student in Microbiology with a passion for uncovering biological insights through computational approaches. I am currently working on de novo and reference-based approaches to build and annotate transcriptomes of marine microalgae while developing hands-on expertise across a diverse range of bioinformatics tools."
+  affiliations:
+    - title: MSc Student
+      inst: Institute for Chemistry and Biology of the Marine Environment, University of Oldenburg
+      inst_link: https://uol.de/icbm
+      current: true
+
 - alias: raïssa
   name: Raïssa Meyer
   name_as_author: Raïssa Meyer
