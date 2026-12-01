@@ -31,10 +31,8 @@ The purpose of this reproducible bioinformatics workflow is to give access to ad
 
 Here is a list of links for quick access to the raw and intermediate data used in our manuscript:
 
-* [FASTA files](https://cloud.uol.de/public.php/dav/files/jSFTXG3cSQMBjYX) for 29 *Undatipelagibacter* genomes.
-* [Anvi'o contigs databases](https://cloud.uol.de/public.php/dav/files/7bRpYznDNBedSRk), as annotated [digital microbe](https://www.nature.com/articles/s41597-024-03778-z) files, for *Undatipelagibacter*.
-* The Undatipelagibacter pangenome: [genome-storage-db](https://cloud.uol.de/public.php/dav/files/TN2bxBCbAS5DRDJ) and [pan-db](https://cloud.uol.de/public.php/dav/files/ctRp8xRWwaPSnp5).
-* The Undatipelagibacter pangenome-graph: [pan-graph-db](https://cloud.uol.de/public.php/dav/files/8eZZYqNrAdXF4TA). You can visualize this pangenome graph interactively at [https://merenlab.org/upg-interactive/](/upg-interactive/).
+* [FASTA files](https://cloud.uol.de/public.php/dav/files/FASTA-LINK-TOKEN) of the genomes of six *Pelagibacterales* genera, among them the 29 *Undatipelagibacter* genomes.
+* [Anvi'o databases](https://cloud.uol.de/public.php/dav/files/DATABASES-LINK-TOKEN) of all six genera: the contigs databases as annotated [digital microbe](https://www.nature.com/articles/s41597-024-03778-z) files, the genomes storage and pan-db of each pangenome, and the pan-graph-db and summary tables of each pangenome graph. You can visualize the *Undatipelagibacter* pangenome graph interactively at [https://merenlab.org/upg-interactive/](/upg-interactive/).
 </div>
 
 {:.notice}
@@ -135,27 +133,19 @@ At this stage, your working directory structure should look like this:
 │   ├── skp_operon_recombination_breakpoints.py
 │   ├── skp_sura_genome_tree_congruence.py
 │   └── summary_statistics.py
-├── 01_DATA
-│   ├── Atlantikopelagibacter
-│   │   └── fna                 (3 genomes)
-│   ├── Coralipelagibacter
-│   │   └── fna                 (4 genomes)
-│   ├── Fontibacterium
-│   │   └── fna                 (8 genomes)
-│   ├── Pelagibacter
-│   │   └── fna                 (19 genomes)
-│   ├── Undatipelagibacter
-│   │   └── fna                 (29 genomes)
-│   │       ├── HIMB122.fa
-│   │       ├── (...)
-│   │       └── HIMB1770.fa
-│   └── Xanthinipelagibacter
-│       └── fna                 (5 genomes)
 ├── 02_RESULTS
+│   └── Undatipelagibacter
+│       ├── SKP-PHYLOGENETICS
+│       │   └── UNDATIPELAGIBACTER_SKP_GENES_AA.newick
+│       ├── SURA-PHYLOGENETICS
+│       │   └── UNDATIPELAGIBACTER_SURA_GENES_AA.newick
+│       └── UNDATIPELAGIBACTER-PHYLOGENOMICS
+│           └── UNDATIPELAGIBACTER-ALPHASCGs.newick
+├── README.md
 └── run.sh
 ```
 
-If that is the case, we are good.
+If that is the case, we are good. The three trees in `02_RESULTS` are the phylogenetic trees that gave us the outputs on this page (more on them at the IQ-TREE steps below). The genomes and the databases are too large for the repository, so you will download them in the next section.
 
 Since `run.sh` and the scripts in `00_SCRIPTS` call other scripts directly (for instance, `PGG_WORKFLOW_MASTER.sh` runs `PGG_SPECIES_RUN.sh` for every genus), all of them need to be executable. Depending on how the files reached your computer (e.g., as a ZIP archive, or through a file system that does not keep file permissions), this permission may be missing, so please set it once:
 
@@ -163,7 +153,7 @@ Since `run.sh` and the scripts in `00_SCRIPTS` call other scripts directly (for 
 chmod +x run.sh 00_SCRIPTS/*.py 00_SCRIPTS/*.sh
 ```
 
-The file `run.sh` contains all commands on this page in the order we ran them, starting with the `conda create` command for `henoch_et_al_2026` above. So instead of following the sections below step by step, you can also run the entire workflow in one go (this will take a while, since it annotates 68 genomes, builds six pangenome graphs, and downloads two long-read co-assemblies of about 2 GB each). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees. The only exception are the pangenome graphs of genera that are already done (for instance, after the [quick start](#quick-start-download-our-databases-and-trees)), which it does not build again:
+The file `run.sh` contains all commands on this page in the order we ran them, starting with the `conda create` command for `henoch_et_al_2026` above. So instead of following the sections below step by step, you can also run the entire workflow in one go (this will take a while, since it annotates 68 genomes, builds six pangenome graphs, and downloads two long-read co-assemblies of about 2 GB each). Like the sections below, `run.sh` needs the genomes in `01_DATA`, so download them first as described in the [next section](#building-the-pangenome-graphs) (or our databases, as described in its [quick start](#quick-start-download-our-databases)). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
 
 ```bash
 bash run.sh
@@ -171,7 +161,38 @@ bash run.sh
 
 ## Building the pangenome graphs
 
-The FASTA files in `01_DATA` are the genomes of six *Pelagibacterales* genera, among them the 29 *Undatipelagibacter* genomes our study focuses on. The script `PGG_WORKFLOW_MASTER.sh` turns every genus folder into a pangenome graph by running `PGG_SPECIES_RUN.sh` on it (if you would rather download our pangenome graphs than build them, see the [quick start](#quick-start-download-our-databases-and-trees) at the end of this section), which goes through the following stages:
+If you would rather download our pangenome graphs than build them, you can skip to the [quick start](#quick-start-download-our-databases) at the end of this section.
+
+To build them, first download the genomes of the six *Pelagibacterales* genera, among them the 29 *Undatipelagibacter* genomes our study focuses on. The archive unpacks into a new folder `01_DATA` in your work directory:
+
+```bash
+curl -L https://cloud.uol.de/public.php/dav/files/FASTA-LINK-TOKEN \
+     -o PGG-GENOMES.tar.gz
+tar -xzf PGG-GENOMES.tar.gz && rm PGG-GENOMES.tar.gz
+```
+
+This gives you one folder per genus, with its genomes in `fna`:
+
+```
+01_DATA
+├── Atlantikopelagibacter
+│   └── fna                 (3 genomes)
+├── Coralipelagibacter
+│   └── fna                 (4 genomes)
+├── Fontibacterium
+│   └── fna                 (8 genomes)
+├── Pelagibacter
+│   └── fna                 (19 genomes)
+├── Undatipelagibacter
+│   └── fna                 (29 genomes)
+│       ├── HIMB122.fa
+│       ├── (...)
+│       └── HIMB1770.fa
+└── Xanthinipelagibacter
+    └── fna                 (5 genomes)
+```
+
+The script `PGG_WORKFLOW_MASTER.sh` turns every genus folder into a pangenome graph by running `PGG_SPECIES_RUN.sh` on it, which goes through the following stages:
 
 * **ani**: drops genomes that are identical to another genome (`PGG_DEDUPLICATE.py`) and computes the average nucleotide identity between all others ({% include PROGRAM name="anvi-compute-genome-similarity" %} with fastANI). We skip the ANI filter (`--skip ani-filter`), so every genome goes into the pangenome graph,
 * **reorient**: makes every genome start with its own DnaA gene ({% include PROGRAM name="anvi-reorient-genomes" %}),
@@ -227,15 +248,15 @@ Once it is done, every genus folder looks like this one (the logs of every step 
 
 If that is the case, you are ready.
 
-### Quick start: download our databases and trees
+### Quick start: download our databases
 
-Building the pangenome graphs takes a few hours. If you would rather start from the databases we used in our study, you can download them instead of running `PGG_WORKFLOW_MASTER.sh`. The archive holds the folders `02_CONTIGS`, `03_PAN`, `06_PANGRAPH` and `07_SUMMARY` of all six genera, and unpacks into `01_DATA` next to the FASTA files:
+Building the pangenome graphs takes a few hours. If you would rather start from the databases we used in our study, you can download them instead of the genomes, and skip `PGG_WORKFLOW_MASTER.sh`. For each of the six genera, the archive holds the folders `02_CONTIGS`, `03_PAN`, `06_PANGRAPH` and `07_SUMMARY`, and it unpacks into a new folder `01_DATA` in your work directory:
 
 ```bash
 # download and unpack the databases
 curl -L https://cloud.uol.de/public.php/dav/files/DATABASES-LINK-TOKEN \
-     -o 01_DATA/PGG-DATABASES.tar.gz
-tar -xzf 01_DATA/PGG-DATABASES.tar.gz -C 01_DATA && rm 01_DATA/PGG-DATABASES.tar.gz
+     -o PGG-DATABASES.tar.gz
+tar -xzf PGG-DATABASES.tar.gz && rm PGG-DATABASES.tar.gz
 
 conda activate anvio-dev
 
@@ -254,17 +275,7 @@ do
 done
 ```
 
-The archive also holds the stage markers of the workflow, so if you run `run.sh` afterwards, it sees all six genera as done and skips building them.
-
-The phylogenetic trees of the *Undatipelagibacter* genomes, of Skp and of SurA come out slightly different every time they are computed (see the notes at the IQ-TREE steps below). To get exactly the numbers on this page, also download the three trees we used, which unpack into `02_RESULTS/Undatipelagibacter`:
-
-```bash
-curl -L https://cloud.uol.de/public.php/dav/files/TREES-LINK-TOKEN \
-     -o UNDATIPELAGIBACTER-TREES.tar.gz
-tar -xzf UNDATIPELAGIBACTER-TREES.tar.gz && rm UNDATIPELAGIBACTER-TREES.tar.gz
-```
-
-and skip the IQ-TREE steps below. `run.sh` always runs them, which replaces the downloaded trees with your own.
+If you run `run.sh` afterwards, it does not build the pangenome graphs again, since `PGG_WORKFLOW_MASTER.sh` only builds the genera with genomes in `fna`. So if you use the quick start, do not download the genomes as well. The phylogenetic trees we used are already in your clone of the repository (see the notes at the IQ-TREE steps below).
 
 ## Visualizing the _Undatipelagibacter_ pangenome graph
 
@@ -302,7 +313,7 @@ which will give you an interactive display for that shows you the 'pangenome gra
 
 Using the interactive display you can zoom into any variable region, and inspect individual SynGCs together with their functional annotations, and the genomes that contribute to them.
 
-Backbone SynGCs are colored in blue and variable regions in yellow by default, while the different SynGC types (core, duplication, rearrangement, accessory, singleton, and tRNA/rRNA) carry their own node colors that you can change through the interface. All regions are labeled and enable you to jump directly to specific variable regions of interest (e.g. VR #32, #92, #186, or #136, the four highest-CVS regions in the paper), and if you downloaded our pangenome graph in the [quick start](#quick-start-download-our-databases-and-trees), its state "Paper" reproduces the exact view used in the figures (a pangenome graph you built yourself does not have this state, so its view will not be exactly the same). From any node, you can pull up the underlying genes, their amino acid sequences, and the functional annotations across all contributing genomes, which is how we drilled into individual VRs throughout the paper.
+Backbone SynGCs are colored in blue and variable regions in yellow by default, while the different SynGC types (core, duplication, rearrangement, accessory, singleton, and tRNA/rRNA) carry their own node colors that you can change through the interface. All regions are labeled and enable you to jump directly to specific variable regions of interest (e.g. VR #32, #92, #186, or #136, the four highest-CVS regions in the paper), and if you downloaded our pangenome graph in the [quick start](#quick-start-download-our-databases), its state "Paper" reproduces the exact view used in the figures (a pangenome graph you built yourself does not have this state, so its view will not be exactly the same). From any node, you can pull up the underlying genes, their amino acid sequences, and the functional annotations across all contributing genomes, which is how we drilled into individual VRs throughout the paper.
 
 The same commands visualize the pangenome graphs of the other five _Pelagibacterales_ genera in `01_DATA`, which build __Figure 3__.
 
@@ -829,7 +840,7 @@ trimal -in  02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDAT
 And ran IQTREE to calculate the final tree for genomes:
 
 {:.warning}
-While working on our manuscript, we re-ran the reproducible workflow you are reading many many times. And it became clear to us that in some cases the phylogenomics analysis of the *Undatipelagibacter* genomes will yield ever slightly different trees (most likely as a by product of the maximum likelihood calculations -- when the starting trees chance, the final output after so many iterations also change in tiny amounts). Slight changes in the initial genome trees will give you slightly different numbers after thousands of permutations in downstream analyses on this page, especially Skp co-selection tests below. Please note that none of the trees we came up with changed any of our conclusions or significance scores since the differences were quite minmal. The tree we show at the end of this section is the one that gave us the outputs you have on this page and in our manuscript. If you downloaded our trees in the [quick start](#quick-start-download-our-databases-and-trees), skip the IQ-TREE command and the renaming below, since you already have this tree.
+While working on our manuscript, we re-ran the reproducible workflow you are reading many many times. And it became clear to us that in some cases the phylogenomics analysis of the *Undatipelagibacter* genomes will yield ever slightly different trees (most likely as a by product of the maximum likelihood calculations -- when the starting trees chance, the final output after so many iterations also change in tiny amounts). Slight changes in the initial genome trees will give you slightly different numbers after thousands of permutations in downstream analyses on this page, especially Skp co-selection tests below. Please note that none of the trees we came up with changed any of our conclusions or significance scores since the differences were quite minmal. The tree we show at the end of this section is the one that gave us the outputs you have on this page and in our manuscript. Your clone of our repository already contains this tree, so you can skip the IQ-TREE command and the renaming below to keep it; if you run them, your own tree replaces it.
 
 ```bash
 iqtree -s 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs-AA.fa \
@@ -920,7 +931,7 @@ trimal -in 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SK
 Ran IQTREE the same way before:
 
 {:.warning}
-The same story here, but for the Skp tree. If you have read the previous warning, you can move on. Otherwise, here is the full story: while working on our manuscript, we re-ran the reproducible workflow you are reading many many times. And it became clear to us that in some cases the phylogenetic analysis of the Skp genes will yiled ever slightly different trees. Slight changes in the initial genome trees will give you slightly different numbers after thousands of permutations in downstream analyses on this page, especially Skp co-selection tests below. These chances don't change anything in our conclusions or results. The tree we show at the end of this section is the one that gave us the outputs you have on this page and in our manuscript. If you downloaded our trees in the [quick start](#quick-start-download-our-databases-and-trees), skip the IQ-TREE command and the renaming below, since you already have this tree.
+The same story here, but for the Skp tree. If you have read the previous warning, you can move on. Otherwise, here is the full story: while working on our manuscript, we re-ran the reproducible workflow you are reading many many times. And it became clear to us that in some cases the phylogenetic analysis of the Skp genes will yiled ever slightly different trees. Slight changes in the initial genome trees will give you slightly different numbers after thousands of permutations in downstream analyses on this page, especially Skp co-selection tests below. These chances don't change anything in our conclusions or results. The tree we show at the end of this section is the one that gave us the outputs you have on this page and in our manuscript. Your clone of our repository already contains this tree, so you can skip the IQ-TREE command and the renaming below to keep it; if you run them, your own tree replaces it.
 
 ```
 iqtree -s 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa \
@@ -1575,7 +1586,7 @@ mv 02_RESULTS/Undatipelagibacter/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENE
 ```
 
 {:.warning}
-As with the genome and Skp trees, re-running IQ-TREE here can yield ever so slightly different SurA trees from one run to the next (a by-product of the maximum-likelihood search), with correspondingly tiny changes in the numbers below; none of them alter the conclusion. If you downloaded our trees in the [quick start](#quick-start-download-our-databases-and-trees), skip the `iqtree` command and the renaming of the tree file in the block above, since you already have this tree.
+As with the genome and Skp trees, re-running IQ-TREE here can yield ever so slightly different SurA trees from one run to the next (a by-product of the maximum-likelihood search), with correspondingly tiny changes in the numbers below; none of them alter the conclusion. Your clone of our repository already contains the SurA tree that gave us the outputs on this page, so you can skip the `iqtree` command and the renaming of the tree file in the block above to keep it; if you run them, your own tree replaces it.
 
 Finally, we implemented a Python script ([skp_sura_genome_tree_congruence.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/skp_sura_genome_tree_congruence.py); available to you in your `00_SCRIPTS` directory) that compares the Skp gene tree, the SurA gene tree and the *Undatipelagibacter* genome tree against one another. For each of the three pairwise relationships (Skp-SurA, Skp-genome, SurA-genome) it runs the same two complementary tests used earlier for Skp vs. the genome: (1) a Mantel permutation test on the trees' pairwise patristic distances, and (2) the rate-controlled per-branch co-divergence (mapping each gene's amino-acid substitutions onto every branch of the genome tree by Fitch parsimony, then taking the Spearman correlation between genes).
 
@@ -2035,6 +2046,7 @@ At the end of the workflow, your work directory looks like this:
 │       ├── skp_operon_recombination_breakpoints.{png,svg}
 │       ├── skp_sura_genome_tree_congruence.{png,svg}
 │       └── synteny_gene_clusters_summary.txt
+├── README.md
 └── run.sh
 ```
 
