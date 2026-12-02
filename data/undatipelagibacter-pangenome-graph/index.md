@@ -681,7 +681,7 @@ A region with a Complexity of zero therefore has a CVS of zero. `REGIONS.txt` al
 
 The volcano-shaped sequence similarity profile around region #152 in __Figure 5__ is one of the most interesting findings of our paper because it shows that what looks like a single highly variable gene at the pangenome graph level (the _Skp_ gene, which split into twelve distinct SynGCs) is actually the middle of a sequence similarity gradient. To regenerate the data for this we need to drop down to the underlying amino acid sequences and align them column-by-column across all 29 genomes.
 
-We split this analysis into two runs of the same script because of an intermediate step that needs anvi'o programs. The first execution with the `--preprocess` flag scans the combined tables for the user-supplied region IDs (here `151 152 153 154 155`, which covers the envelope biogenesis operon and a few extra SynGCs on either side) and writes out a list of the conventional gene cluster IDs that those regions correspond to (`gene_clusters.txt` in the new folder `02_RESULTS/Undatipelagibacter/SIMILARITY-PER-POSITION`). Anvi'o's gene cluster export program expects GC IDs rather than SynGC or region IDs, so this preprocessing step is what bridges the pangenome graph world back into the conventional pangenome world.
+We split this analysis into two runs of the same script because of an intermediate step that needs anvi'o programs. The first execution with the `--preprocess` flag scans the combined tables for the user-supplied region IDs (here `151 152 153 154 155 229 230 231 232 233`, which covers the envelope biogenesis operon and a few extra SynGCs on either side) and writes out a list of the conventional gene cluster IDs that those regions correspond to (`gene_clusters.txt` in the new folder `02_RESULTS/Undatipelagibacter/SIMILARITY-PER-POSITION`). Anvi'o's gene cluster export program expects GC IDs rather than SynGC or region IDs, so this preprocessing step is what bridges the pangenome graph world back into the conventional pangenome world.
 
 ```bash
 python3 00_SCRIPTS/similarity_per_position.py \
@@ -739,7 +739,7 @@ python3 00_SCRIPTS/similarity_per_position.py \
         --font "Helvetica Neue"
 ```
 
-The `--xlim` parameter limits the plot to the synteny positions 1285 to 1315.
+The `--xlim` parameter limits the plot to the synteny positions 1285 to 1315 and 1649 to 1679.
 
 {% include IMAGE path="images/similarity_per_position.png" width="80" caption="The amino acid seuqence identity across graph nodes around Skp" %}
 
