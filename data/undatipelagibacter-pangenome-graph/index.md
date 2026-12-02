@@ -97,7 +97,7 @@ If that is the case, you are ready to clone the repository of our ad-hoc scripts
 cd /[some path to]
 
 # clone the repostiory:
-git clone https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs.git
+git clone git@github.com:merenlab/Henoch_et_al_2026_pangenome_graphs.git
 
 # change your work directory to the scripts directory:
 cd Henoch_et_al_2026_pangenome_graphs
