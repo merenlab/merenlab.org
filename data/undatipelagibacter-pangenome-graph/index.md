@@ -690,7 +690,7 @@ python3 00_SCRIPTS/similarity_per_position.py \
         --species Undatipelagibacter \
         -d 02_RESULTS/Undatipelagibacter \
         --remove_rna \
-        -f 151 152 153 154 155 \
+        -f 151 152 153 154 155 229 230 231 232 233 \
         --preprocess
 ```
 
@@ -734,8 +734,8 @@ python3 00_SCRIPTS/similarity_per_position.py \
         --remove_rna \
         -pw 6.27 \
         -ph 3.23 \
-        -f 151 152 153 154 155 \
-        --xlim 1285 1315 \
+        -f 151 152 153 154 155 229 230 231 232 233 \
+        --xlim 1285 1315 1649 1679 \
         --font "Helvetica Neue"
 ```
 
