@@ -743,6 +743,7 @@ The `--xlim` parameter limits the plot to the synteny positions 1285 to 1315 and
 
 {% include IMAGE path="images/similarity_per_position.png" width="80" caption="The amino acid seuqence identity across graph nodes around Skp" %}
 
+We also included _SurA_ in region 232 on the right side of the plot here. It will be of importance later in the workflow.
 
 The same procedure can in principle be applied to any other variable region of interest by simply changing the `-f` argument to the desired region IDs, which makes this a generic recipe for inspecting fine-grained sequence variation within and around any region the pangenome graph flags as variable.
 
