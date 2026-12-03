@@ -1816,6 +1816,34 @@ img.mfp-img {
 .center-img  { margin: 1em auto; display: block; }
 .centerimg   { text-align: center; margin-bottom: 1em; }
 
+/* Floating figures that wrap with text, produced by the IMAGE include when it
+   gets a `float` parameter (see web-tips.md, "Floating figures"). The `width`
+   parameter arrives as --fig-width. Full-width on small screens, floated left
+   or right on larger ones. */
+.float-fig {
+  clear: both;
+  width: 100%;
+  margin: 1em 0;
+  font-size: smaller;
+  font-style: italic;
+  color: #6b6b6b;
+  line-height: 1.35;
+  img {
+    width: 100%;
+    border-radius: 6px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.18);
+    margin-bottom: .4em;
+  }
+  p { margin: 0; text-align: left; }
+  @media (min-width: 37.5em) {
+    width: var(--fig-width, 36%);
+    margin: 0 0 1em 0;
+    &.right { float: right; margin-left: 1.5em; }
+    &.left  { float: left;  margin-right: 1.5em; }
+  }
+}
+.clear-floats { clear: both; }
+
 /* Buttons */
 .btn {
   display: inline-block;

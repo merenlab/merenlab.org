@@ -423,7 +423,48 @@ If you don't want to have a **border around your figure**, you can also turn it 
 {% endraw %}
 ```
 
+# Floating figures
 
+If you want a smaller figure to sit **next to your text** with the paragraph wrapping around it (like the paper figures and journal covers on the [research page](/research/)), use the same `IMAGE` notation with a `float` parameter:
+
+``` html
+{% raw %}
+{% include IMAGE path="/images/pubs/some_figure.png" float="right" caption="A short caption that will appear under the image." %}
+
+The paragraph that should wrap around the figure goes here...
+{% endraw %}
+```
+
+Put the include **right before** the paragraph you want it to sit next to, and leave an empty line between the two.
+
+The parameters that are useful for floating figures:
+
+* `float`: `right` or `left`, depending on which side of the text the figure should go. Alternating sides across sections often looks nicer than stacking everything on one side.
+* `width`: the width of the figure as a percentage of the text width (the default is `36`). Something like `width=24` works well for tall images such as journal covers or magazine pages.
+* `caption`: works just like it does for regular images, and can include markdown, such as `[links](https://...)` or `*italics*`. Since the caption is a parameter, it can't contain double quotes or Liquid tags such as `post_url`, so please use plain URLs for links to blog posts (e.g., `/2024/09/22/evoluton-of-a-cover-art/`).
+* `link`: by default, clicking on the image opens a larger version of it. If you would rather it take people somewhere else (e.g., to the paper itself), give it a URL with `link="https://doi.org/..."`. This parameter works for regular (non-floating) images, too.
+* `title`: the hover text, as usual.
+
+For example, this will put a small journal cover on the left that links to the paper:
+
+``` html
+{% raw %}
+{% include IMAGE path="/images/pubs/cover.jpg" float="left" width=24 link="https://doi.org/10.xxxx/xxxxx" caption="Our [paper](https://doi.org/10.xxxx/xxxxx) was on the cover." %}
+{% endraw %}
+```
+
+A few things to keep in mind:
+
+* Each floating figure clears the one before it, so two figures in a row will stack instead of overlapping.
+* A floating figure next to a short paragraph can spill into the next section. To prevent that, add `{:.clear-floats}` on the line right after the next heading, which tells the heading to start below any floating figure above it:
+
+``` markdown
+### My next section
+{:.clear-floats}
+```
+
+* On phones (screens narrower than 600px), floating figures automatically become full width and stop floating, so you don't need to do anything special for small screens.
+* Floating figures are styled through the `.float-fig` class in `assets/css/main.scss`. Please don't add `<style>` blocks to individual pages; if you need a new style, add it there so the rest of the site can use it too.
 
 # A useful shortcut for vim users
 
