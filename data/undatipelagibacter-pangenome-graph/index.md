@@ -1,7 +1,7 @@
 ---
 layout: page
 title: A reproducible workflow for Henoch et al, 2026
-modified: 2026-05-11
+modified: 2026-12-01
 excerpt: "A bioinformatics workflow for our study on the *Undatipelagibacter* pangenome graph"
 comments: true
 authors: [alex, meren]
@@ -31,10 +31,8 @@ The purpose of this reproducible bioinformatics workflow is to give access to ad
 
 Here is a list of links for quick access to the raw and intermediate data used in our manuscript:
 
-* [FASTA files](https://cloud.uol.de/public.php/dav/files/jSFTXG3cSQMBjYX) for 29 *Undatipelagibacter* genomes.
-* [Anvi'o contigs databases](https://cloud.uol.de/public.php/dav/files/7bRpYznDNBedSRk), as annotated [digital microbe](https://www.nature.com/articles/s41597-024-03778-z) files, for *Undatipelagibacter*.
-* The Undatipelagibacter pangenome: [genome-storage-db](https://cloud.uol.de/public.php/dav/files/TN2bxBCbAS5DRDJ) and [pan-db](https://cloud.uol.de/public.php/dav/files/ctRp8xRWwaPSnp5).
-* The Undatipelagibacter pangenome-graph: [pan-graph-db](https://cloud.uol.de/public.php/dav/files/8eZZYqNrAdXF4TA). You can visualize this pangenome graph interactively at [https://merenlab.org/upg-interactive/](/upg-interactive/).
+* [FASTA files](https://cloud.uol.de/public.php/dav/files/pGaeW5qdPPBry3x) of the genomes of six *Pelagibacterales* genera, among them the 29 *Undatipelagibacter* genomes.
+* [Anvi'o databases](https://cloud.uol.de/public.php/dav/files/xMNEMjQ5AHJS5yj) of all six genera: the contigs databases as annotated [digital microbe](https://www.nature.com/articles/s41597-024-03778-z) files, the genomes storage and pan-db of each pangenome, and the pan-graph-db and summary tables of each pangenome graph. You can visualize the *Undatipelagibacter* pangenome graph interactively at [https://merenlab.org/upg-interactive/](/upg-interactive/).
 </div>
 
 {:.notice}
@@ -53,17 +51,18 @@ Our study implements a computational workflow to study gene-centric pangenome gr
 * Fine-grained, **position-specific sequence divergence gradients** can be detected within otherwise conserved operons (exemplified by a volcano-shaped amino acid identity pattern centered on the Skp), and
 * **Deeply conserved variable regions** with consistent functional signatures and genomic contexts are shared across genera within the _Pelagibacterales_, pointing to ancestral hotspots of variation maintained over deep evolutionary timescales.
 
-Our reproducible bioinfromatics workflow picks up from another document related to this study, which [explains how to generate pangenome graphs](https://merenlab.org/tutorials/undatipelagibacter-pangenome-graph/) using the **same set of genomes**. Therefore the output of the reproducible tutorial becomes the input of our reproducible bioinformatics workflow.
+Our reproducible bioinformatics workflow starts from the FASTA files of the genomes, and builds the pangenomes and pangenome graphs of *Undatipelagibacter* and five other *Pelagibacterales* genera itself, with the same anvi'o programs that another document related to this study [explains step by step](https://merenlab.org/tutorials/undatipelagibacter-pangenome-graph/).
 
 The sections below produce the analyses behind,
 
 * The top panel of __Figure 1__, which visualizes the pangenome graph, is produced in the section [visualizing the Undatipelagibacter pangenome graph](#visualizing-the-undatipelagibacter-pangenome-graph) section,
 * The Sankey diagram at the bottom of __Figure 1__ is produced across the [combining the pangenome graph tables](#combining-the-pangenome-graph-tables-into-one) and [summary statistics](#calculating-summary-statistics-on-the-combined-table) sections,
 * __Figure 2__, which visualizes the functional distributions of variable regions, and its associated supplementary panel are produced in the [functional distributions plots and VR/BR comparisons](#functional-distributions-plots-and-vrbr-comparisons) section,
+* __Figure 3__, which connects a variable region shared by six *Pelagibacterales* genera, is based on the pangenome graphs of all six genera and the [variable regions shared across genera](#variable-regions-shared-across-genera) section,
 * __Figure 4__, which visualizes the graph-derived metrics and Composite Variability Score, is produced in the [metrics](#metrics-of-the-pangenome-graph) section, and
-* __Figure 5__, which visualizes position-wise sequence similarity patterns, is produced in the [position-wise comparisons](#position-wise-sequence-comparisons) section.
+* __Figure 5__, which visualizes position-wise sequence similarity patterns, is produced in the [position-wise comparisons](#position-wise-sequence-comparisons-around-the-highly-divergent-skp-gene) section.
 * __Figure 6__, which visualizes Skp vs SurA co-evolution along with position-wise sequence similarity patterns, is reproduced in the section called [Connecting two divergence valleys: do Skp and SurA co-evolve beyond the genome?](#connecting-two-divergence-valleys-do-skp-and-sura-co-evolve-beyond-the-genome).
-* This document also includes scripts and commands that will reproduce __Supplementary Figures 6, 7, 8, 9, and 10__.
+* This document also includes scripts and commands that will reproduce __Supplementary Figures 2, 3, 6, 7, 8, 9, 10, and 11__.
 
 
 ## Setting up the stage
@@ -72,21 +71,7 @@ Reproduce our study requires a few simple steps to set things up, which will not
 
 This reproducible workflow assumes that you have access to a conda enviornment for the development version of anvi'o (`anvio-dev`), which you can install via [https://anvio.org/install/](https://anvio.org/install/#development-version).
 
-To make sure you always get identical results please go back to the anvi'o version that was used to create this workflow. 
-
-```bash
-/[some path to]/anvio
-git checkout c13a9e83f9041dc083724448f733afad8958f530
-```
-
-We also need one package not included during the standard installation of anvi'o
-
-```bash
-conda activate anvio-dev
-conda install bioconda::dendropy
-```
-
-In addition to `anvio-dev`, the reproducible workflow requires a *second conda environment*, since some of the tools used below (such as `holoviews`) are not native to the anvio environment. To keep the two environments separate (so that the anvi'o stack stays intact and isolated from the analysis stack that is only used for downstream plotting and statistics), please run the following commands to generate a second conda enviornment. Running these commands will not take more than a minute on a laptop computer:
+In addition to `anvio-dev`, the reproducible workflow requires a *second conda environment*, since some of the tools used below (such as `holoviews`) are not native to the anvio environment. To keep the two environments separate (so that the anvi'o stack stays intact and isolated from the analysis stack that is only used for downstream plotting and statistics), please run the following commands to generate a second conda enviornment. You need both environments, whether you follow the guide one step at a time or run the complete workflow in a single command with `run.sh`:
 
 ```bash
 # make sure you are not in the anvi'o environment:
@@ -95,7 +80,7 @@ conda deactivate
 # create a new environment for the reproducible workflow
 conda create -y -n henoch_et_al_2026 -c conda-forge -c bioconda \
         python=3.10 \
-        holoviews matplotlib seaborn pandas numpy scipy biopython scikit-learn tqdm ruptures diptest
+        holoviews matplotlib seaborn pandas numpy scipy biopython scikit-learn tqdm ruptures diptest dendropy famsa clonalframeml
 ```
 
 At this stage, when you run `conda env list` on your terminal, you should see an output that includes at least the following two items:
@@ -108,8 +93,8 @@ henoch_et_al_2026        /[some path to]/miniconda3/envs/henoch_et_al_2026
 If that is the case, you are ready to clone the repository of our ad-hoc scripts. For this, you can simply run the following command, which will generate a new directory in your home folder:
 
 ```
-# go to your home directory:
-cd ~
+# go to your prefered directory:
+cd /[some path to]
 
 # clone the repostiory:
 git clone https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs.git
@@ -122,100 +107,192 @@ At this stage, your working directory structure should look like this:
 
 ```
 .
-├── README.md
 ├── 00_SCRIPTS
-│   ├── create_all_combined.py
-│   ├── export_sura_gene_aa_seqs.py
-│   ├── functional_distribution_clustering.py
-│   ├── metrics_clustering.py
-│   ├── similarity_per_position.py
-│   ├── skp_genome_phylogenetic_congruence.py
-│   ├── skp_operon_coselection.py
-│   ├── skp_operon_export_locus_map.py
-│   ├── skp_operon_recombination_breakpoints.py
-│   ├── skp_operon_recombination.py
-│   ├── skp_sura_genome_tree_congruence.py
-│   └── summary_statistics.py
-├── 01_DATA
-│   └── 00_README.txt
-└── 02_RESULTS
-    ├── 00_README.txt
-    ├── SKP-PHYLOGENETICS
-    │   └── UNDATIPELAGIBACTER_SKP_GENES_AA.newick
-    ├── SURA-PHYLOGENETICS
-    │   └── UNDATIPELAGIBACTER_SURA_GENES_AA.newick
-    └── UNDATIPELAGIBACTER-PHYLOGENOMICS
-        └── UNDATIPELAGIBACTER-ALPHASCGs.newick
+│   ├── PGG_ANI_FILTER.py
+│   ├── PGG_COMBINE.sh
+│   ├── PGG_DATA_DOWNLOAD.py
+│   ├── PGG_DEDUPLICATE.py
+│   ├── PGG_SPECIES_RUN.sh
+│   ├── PGG_WORKFLOW_MASTER.sh
+│   ├── cvs_continuity_analysis.py
+│   ├── export_skp_gene_aa_seqs.py
+│   ├── export_sura_gene_aa_seqs.py
+│   ├── functional_distribution_clustering.py
+│   ├── functional_distribution_statistics.md
+│   ├── metrics_clustering.py
+│   ├── pgg_figures.py
+│   ├── pgg_tables.py
+│   ├── pvr_finder.py
+│   ├── similarity_per_position.py
+│   ├── skp_environmental_survey.py
+│   ├── skp_genome_phylogenetic_congruence.py
+│   ├── skp_operon_coimport_control.py
+│   ├── skp_operon_coselection.py
+│   ├── skp_operon_export_locus_map.py
+│   ├── skp_operon_recombination.py
+│   ├── skp_operon_recombination_breakpoints.py
+│   ├── skp_sura_genome_tree_congruence.py
+│   └── summary_statistics.py
+├── 02_RESULTS
+│   └── Undatipelagibacter
+│       ├── SKP-PHYLOGENETICS
+│       │   └── UNDATIPELAGIBACTER_SKP_GENES_AA.newick
+│       ├── SURA-PHYLOGENETICS
+│       │   └── UNDATIPELAGIBACTER_SURA_GENES_AA.newick
+│       └── UNDATIPELAGIBACTER-PHYLOGENOMICS
+│           └── UNDATIPELAGIBACTER-ALPHASCGs.newick
+├── README.md
+└── run.sh
 ```
 
-If that is the case, we are good.
+If that is the case, we are good. The three trees in `02_RESULTS` are the phylogenetic trees that gave us the outputs on this page (more on them at the IQ-TREE steps below).
 
-The final step of setting up the stage is to download the files that represent the *Undatipelagibacter* pangenome graph and associated files from our [reproducible tutorial](https://merenlab.org/tutorials/undatipelagibacter-pangenome-graph/). For this, please simply copy-paste these commands into your terminal (while still in the same directory):
+Since `run.sh` and the scripts in `00_SCRIPTS` call other scripts directly (for instance, `PGG_WORKFLOW_MASTER.sh` runs `PGG_SPECIES_RUN.sh` for every genus), all of them need to be executable. Depending on how the files reached your computer (e.g., as a ZIP archive, or through a file system that does not keep file permissions), this permission may be missing, so please set it once:
 
 ```bash
-curl -L https://cloud.uol.de/public.php/dav/files/TN2bxBCbAS5DRDJ -o 01_DATA/UNDATIPELAGIBACTER-GENOMES.db
-curl -L https://cloud.uol.de/public.php/dav/files/ctRp8xRWwaPSnp5 -o 01_DATA/UNDATIPELAGIBACTER-PAN.db
-curl -L https://cloud.uol.de/public.php/dav/files/8eZZYqNrAdXF4TA -o 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH.db
-curl -L https://cloud.uol.de/public.php/dav/files/8snz92oDqJeARDK -o 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY.tar.gz
-tar -xzf 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY.tar.gz -C 01_DATA/ && rm 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY.tar.gz
+chmod +x run.sh 00_SCRIPTS/*.py 00_SCRIPTS/*.sh
+```
 
-# migrate all DB files in case anvi'o had any database updates in between
-# in between. first activate anvio-dev,
+The genomes and the databases are too large for the repository, so they come as two separate downloads. Please download only one of them:
+
+* **the genomes**, if you want to build the pangenome graphs yourself (this takes a few hours), as described in [downloading the genomes](#downloading-the-genomes) and [building the pangenome graphs](#building-the-pangenome-graphs), or
+* **our databases**, if you would rather start from the pangenome graphs we used in our study, as described in the [quick start](#quick-start-download-our-databases).
+
+Both archives unpack into a new folder `01_DATA` in your work directory.
+
+### Downloading the genomes
+
+The genomes of the six *Pelagibacterales* genera, among them the 29 *Undatipelagibacter* genomes our study focuses on, are in this archive:
+
+```bash
+curl -L https://cloud.uol.de/public.php/dav/files/pGaeW5qdPPBry3x \
+     -o PGG-GENOMES.tar.gz
+tar -xzf PGG-GENOMES.tar.gz && rm PGG-GENOMES.tar.gz
+```
+
+This gives you one folder per genus, with its genomes in `fna`:
+
+```
+01_DATA
+├── Atlantikopelagibacter
+│   └── fna                 (3 genomes)
+├── Coralipelagibacter
+│   └── fna                 (4 genomes)
+├── Fontibacterium
+│   └── fna                 (6 genomes)
+├── Pelagibacter
+│   └── fna                 (11 genomes)
+├── Undatipelagibacter
+│   └── fna                 (29 genomes)
+│       ├── HIMB122.fa
+│       ├── (...)
+│       └── HIMB1770.fa
+└── Xanthinipelagibacter
+    └── fna                 (3 genomes)
+```
+
+The section [building the pangenome graphs](#building-the-pangenome-graphs) below turns them into pangenome graphs.
+
+### Quick start: download our databases
+
+If you would rather start from the databases we used in our study, download them instead of the genomes. For each of the six genera, the archive holds the folders `02_CONTIGS`, `03_PAN`, `06_PANGRAPH` and `07_SUMMARY`:
+
+```bash
+# download and unpack the databases
+curl -L https://cloud.uol.de/public.php/dav/files/xMNEMjQ5AHJS5yj \
+     -o PGG-DATABASES.tar.gz
+tar -xzf PGG-DATABASES.tar.gz && rm PGG-DATABASES.tar.gz
+
 conda activate anvio-dev
 
-# migrate all
-anvi-migrate 01_DATA/*db --migrate-quickly
+# migrate all databases in case anvi'o had any database updates in between
+anvi-migrate 01_DATA/*/02_CONTIGS/*.db \
+             01_DATA/*/03_PAN/*.db \
+             01_DATA/*/06_PANGRAPH/*.db \
+             --migrate-quickly
 
-# deactivate anvio-dev
-conda deactivate
+# re-create the external genomes files, so that they point to the
+# contigs databases in your work directory
+for genus in 01_DATA/*/
+do
+    anvi-script-gen-genomes-file --input-dir "${genus}02_CONTIGS" \
+                                 -o "${genus}external-genomes.txt"
+done
 ```
 
-At this stage, your working directory structure should look like this:
+If you run `run.sh` afterwards, it does not build the pangenome graphs again, since `PGG_WORKFLOW_MASTER.sh` only builds the genera with genomes in `fna`. So if you use the quick start, do not download the genomes as well.
+
+### Running the entire workflow in one go
+
+The file `run.sh` contains all commands on this page in the order we ran them, except for the setup steps above: it needs both conda environments, `anvio-dev` and `henoch_et_al_2026`, and does not create them. So once both environments exist and the genomes or our databases are in `01_DATA`, you can also run the entire workflow in one go instead of following the sections below step by step (starting from the genomes, this will take a while, since it annotates 56 genomes and builds six pangenome graphs; either way, it also downloads two long-read co-assemblies of about 2 GB each). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
+
+```bash
+bash run.sh
+```
+
+## Building the pangenome graphs
+
+If you downloaded our databases in the [quick start](#quick-start-download-our-databases), your pangenome graphs are already in place, and you can continue with [visualizing the pangenome graph](#visualizing-the-undatipelagibacter-pangenome-graph).
+
+Otherwise, the script `PGG_WORKFLOW_MASTER.sh` turns every genus folder of the genomes you downloaded into a pangenome graph by running `PGG_SPECIES_RUN.sh` on it, which goes through the following stages:
+
+* **ani**: drops genomes that are identical to another genome (`PGG_DEDUPLICATE.py`) and computes the average nucleotide identity between all others ({% include PROGRAM name="anvi-compute-genome-similarity" %} with fastANI). We skip the ANI filter (`--skip ani-filter`), so every genome goes into the pangenome graph,
+* **reorient**: makes every genome start with its own DnaA gene ({% include PROGRAM name="anvi-reorient-genomes" %}),
+* **contigs**: generates a {% include ARTIFACT name="contigs-db" %} for every genome and annotates it with HMMs (including tRNAs), COGs, Pfams and KOfams ({% include PROGRAM name="anvi-gen-contigs-database" %}, {% include PROGRAM name="anvi-run-hmms" %}, {% include PROGRAM name="anvi-run-ncbi-cogs" %}, {% include PROGRAM name="anvi-run-pfams" %}, {% include PROGRAM name="anvi-run-kegg-kofams" %}),
+* **pan**: generates the {% include ARTIFACT name="genomes-storage-db" %} and the {% include ARTIFACT name="pan-db" %} ({% include PROGRAM name="anvi-gen-genomes-storage" %}, {% include PROGRAM name="anvi-pan-genome" %}),
+* **graph**: generates the {% include ARTIFACT name="pan-graph-db" %} ({% include PROGRAM name="anvi-pan-genome-graph" %}), and
+* **summary**: writes the summary tables of the pangenome graph ({% include PROGRAM name="anvi-summarize" %}).
+
+The annotation steps need the anvi'o databases for COGs, Pfams and KEGG, which you can set up once with {% include PROGRAM name="anvi-setup-ncbi-cogs" %}, {% include PROGRAM name="anvi-setup-pfams" %} and {% include PROGRAM name="anvi-setup-kegg-data" %}. Since the genomes are already in `01_DATA`, we also skip the download step of the script (`--skip download`), and run the genera one after another with 10 threads each:
+
+```bash
+conda activate anvio-dev
+
+bash 00_SCRIPTS/PGG_WORKFLOW_MASTER.sh 01_DATA \
+     --skip download \
+     --skip ani-filter \
+     --num_cores 10 \
+     --execution sequential
+```
+
+Once it is done, every genus folder looks like this one (the logs of every step are in `00_LOGS`):
 
 ```
-.
-├── README.md
-├── 00_SCRIPTS
-│   ├── create_all_combined.py
-│   ├── export_sura_gene_aa_seqs.py
-│   ├── functional_distribution_clustering.py
-│   ├── metrics_clustering.py
-│   ├── similarity_per_position.py
-│   ├── skp_genome_phylogenetic_congruence.py
-│   ├── skp_operon_coselection.py
-│   ├── skp_operon_export_locus_map.py
-│   ├── skp_operon_recombination_breakpoints.py
-│   ├── skp_operon_recombination.py
-│   ├── skp_sura_genome_tree_congruence.py
-│   └── summary_statistics.py
-├── 01_DATA
-│   ├── 00_README.txt
-│   ├── UNDATIPELAGIBACTER-GENOMES.db
-│   ├── UNDATIPELAGIBACTER-PAN-GRAPH.db
-│   ├── UNDATIPELAGIBACTER-PAN.db
-│   └── UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY
-│       ├── GENESxSYNGCs.txt
-│       ├── GENOMES_DIST_MAT.txt
-│       ├── GENOMES_DIST.newick
-│       ├── REGIONS.txt
-│       ├── SYNGCs.txt
-│       └── misc_data_items
-│           └── default.txt
-└── 02_RESULTS
-    ├── 00_README.txt
-    ├── SKP-PHYLOGENETICS
-    │   └── UNDATIPELAGIBACTER_SKP_GENES_AA.newick
-    ├── SURA-PHYLOGENETICS
-    │   └── UNDATIPELAGIBACTER_SURA_GENES_AA.newick
-    └── UNDATIPELAGIBACTER-PHYLOGENOMICS
-        └── UNDATIPELAGIBACTER-ALPHASCGs.newick
+01_DATA/Undatipelagibacter
+├── 00_LOGS
+├── 01_FASTA                    (the reoriented genomes)
+├── 02_CONTIGS
+│   ├── HIMB122_contigs.db
+│   ├── (...)
+│   └── HIMB1770_contigs.db
+├── 03_PAN
+│   ├── Undatipelagibacter-GENOMES.db
+│   └── Undatipelagibacter-PAN.db
+├── 04_DIAMOND
+├── 05_ANI
+├── 06_PANGRAPH
+│   └── Undatipelagibacter-PAN-GRAPH.db
+├── 07_SUMMARY
+│   ├── GENESxSYNGCs.txt
+│   ├── GENOMES_DIST.newick
+│   ├── GENOMES_DIST_MAT.txt
+│   ├── REGIONS.txt
+│   ├── SYNGCs.txt
+│   └── misc_data_items
+├── external-genomes.txt
+├── fasta-all.txt
+├── fasta-selected.txt
+├── fasta.txt
+├── fna
+├── identical-genomes.txt
+└── selected-genomes.txt
 ```
 
 If that is the case, you are ready.
 
 ## Visualizing the _Undatipelagibacter_ pangenome graph
 
-Our reproducicble tutorial [here](https://merenlab.org/tutorials/undatipelagibacter-pangenome-graph/) already details of how `UNDATIPELAGIBACTER-PAN.db` (an anvi'o {% include ARTIFACT name='pan-db' %} artifact) and `UNDATIPELAGIBACTER-PAN-GRAPH.db` (an anvi'o {% include ARTIFACT name='pan-graph-db' %} artifact) are generated from FASTA files. What constitutes the left-upper and right-upper figures of the paper's __Figure 1__ are also the recommended starting point for exploring the data:
+The previous step generated (or downloaded) `Undatipelagibacter-PAN.db` (an anvi'o {% include ARTIFACT name='pan-db' %} artifact) and `Undatipelagibacter-PAN-GRAPH.db` (an anvi'o {% include ARTIFACT name='pan-graph-db' %} artifact) from the FASTA files (our reproducible tutorial [here](https://merenlab.org/tutorials/undatipelagibacter-pangenome-graph/) explains these steps in detail). What constitutes the left-upper and right-upper figures of the paper's __Figure 1__ are also the recommended starting point for exploring the data:
 
 
 
@@ -225,22 +302,22 @@ You can also visualize the pangenome and pangenome graph by activating `anvio-de
 conda activate anvio-dev
 ```
 
-And running the folowing command to visalize the {% include ARTIFACT name='pan-db' %} in your `01_DATA` directory,
+And running the folowing command to visalize the {% include ARTIFACT name='pan-db' %} in your `01_DATA/Undatipelagibacter` directory,
 
 ```
-anvi-display-pan -g 01_DATA/UNDATIPELAGIBACTER-GENOMES.db \
-                 -p 01_DATA/UNDATIPELAGIBACTER-PAN.db
+anvi-display-pan -g 01_DATA/Undatipelagibacter/03_PAN/Undatipelagibacter-GENOMES.db \
+                 -p 01_DATA/Undatipelagibacter/03_PAN/Undatipelagibacter-PAN.db
 ```
 
 which will give you an interactive display for that shows you the 'pangenome' part of the Figure 1,
 
 {% include IMAGE path="images/undatipelagibacter_pangenome.png" width="70" caption="The Undatipelagibacter pangenome" %}
 
-And you can run the following command to visalize the {% include ARTIFACT name='pan-graph-db' %} in your `01_DATA` directory,
+And you can run the following command to visalize the {% include ARTIFACT name='pan-graph-db' %} in your `01_DATA/Undatipelagibacter` directory,
 
 ```
-anvi-display-pan-graph -g 01_DATA/UNDATIPELAGIBACTER-GENOMES.db \
-                       -p 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH.db
+anvi-display-pan-graph -g 01_DATA/Undatipelagibacter/03_PAN/Undatipelagibacter-GENOMES.db \
+                       -p 01_DATA/Undatipelagibacter/06_PANGRAPH/Undatipelagibacter-PAN-GRAPH.db
 ```
 
 which will give you an interactive display for that shows you the 'pangenome graph' part of the Figure 1,
@@ -249,11 +326,26 @@ which will give you an interactive display for that shows you the 'pangenome gra
 
 Using the interactive display you can zoom into any variable region, and inspect individual SynGCs together with their functional annotations, and the genomes that contribute to them.
 
-Backbone SynGCs are colored in blue and variable regions in yellow by default, while the different SynGC types (core, duplication, rearrangement, accessory, singleton, and tRNA/rRNA) carry their own node colors that you can change through the interface. All regions are labeled and enable you to jump directly to specific variable regions of interest (e.g. VR #32, #90, #22, or #180, the four highest-CVS regions in the paper), and the stored states reproduce the exact view used in the figures. From any node, you can pull up the underlying genes, their amino acid sequences, and the functional annotations across all contributing genomes, which is how we drilled into individual VRs throughout the paper.
+Backbone SynGCs are colored in blue and variable regions in yellow by default, while the different SynGC types (core, duplication, rearrangement, accessory, singleton, and tRNA/rRNA) carry their own node colors that you can change through the interface. All regions are labeled and enable you to jump directly to specific variable regions of interest (e.g. VR #32, #92, #186, or #136, the four highest-CVS regions in the paper), and if you downloaded our pangenome graph in the [quick start](#quick-start-download-our-databases), its state "Paper" reproduces the exact view used in the figures (a pangenome graph you built yourself does not have this state, so its view will not be exactly the same). From any node, you can pull up the underlying genes, their amino acid sequences, and the functional annotations across all contributing genomes, which is how we drilled into individual VRs throughout the paper.
 
-Similarly the tutorial can be used to generate pangenome graphs from the other _Pelagibacterales_ datasets, that build __Figure 3__.
+The same commands visualize the pangenome graphs of the other five _Pelagibacterales_ genera in `01_DATA`, which build __Figure 3__.
 
 ## Combining the pangenome graph tables into one
+
+The summary stage of the workflow wrote three tables for each genus into its `07_SUMMARY` folder: `GENESxSYNGCs.txt` includes information at the gene level, `SYNGCs.txt` at the synteny gene cluster level, and `REGIONS.txt` at the region level. For easier downstream analysis we first combine the tables of all six genera into one table each, with an extra `species` column that tells which genus a row comes from. While still in `anvio-dev`, the following command generates `GENESxSYNGCs_combined.txt`, `SYNGCs_combined.txt` and `REGIONS_combined.txt` in `02_RESULTS`:
+
+```bash
+bash 00_SCRIPTS/PGG_COMBINE.sh 01_DATA 02_RESULTS
+```
+
+```no-copy
+6 of 6 species have a summary.
+/[some path to]/02_RESULTS/GENESxSYNGCs_combined.txt: 6 species
+/[some path to]/02_RESULTS/SYNGCs_combined.txt: 6 species
+/[some path to]/02_RESULTS/REGIONS_combined.txt: 6 species
+```
+
+The scripts below read these tables directly. A script that needs the gene level and the synteny gene cluster level together joins `GENESxSYNGCs` and `SYNGCs` itself, which gives it all the synteny gene cluster information per gene, and `--species` picks the genus to analyze.
 
 For most of the commands below, we will stay in the conda environment `henoch_et_al_2026`. Let's switch to it now:
 
@@ -262,108 +354,64 @@ conda deactivate
 conda activate henoch_et_al_2026
 ```
 
-For easier downstream analysis we first need to combine two of the pangenome graph tables them together. These tables are not combined from that get go to keep the data as atomary as possible and joining them will create a lot of repetetive information, but this is harmless and makes the analysis a lot easier. The `GENESxSYNGCs.txt` includes information at the gene level and `SYNGCs.txt` at the synteny gene cluster level. By joining them together we get access to all the synteny gene cluster information per gene. The following command generates the joined `all_combined.txt` file.
-
-```bash
-python3 00_SCRIPTS/create_all_combined.py \
-        -g 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY/GENESxSYNGCs.txt \
-        -s 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY/SYNGCs.txt \
-        -d 02_RESULTS/
-```
-
-At the same step we also join our definition of simplified COG24 groups to the dataset. In case you want to review our definitions, there is a `cog_functional_groups.txt` that includes the same information as the following table.
-
-|    | __COG24_CATEGORY_ACC__   | __definition__                                                    | __functional_group__                  |
-|  0 | A                    | RNA processing and modification                               | Genetic Information Processing    |
-|  1 | B                    | Chromatin structure and dynamics                              | Genetic Information Processing    |
-|  2 | J                    | Translation, ribosomal structure and biogenesis               | Genetic Information Processing    |
-|  3 | K                    | Transcription                                                 | Genetic Information Processing    |
-|  4 | L                    | Replication, recombination and repair                         | Genetic Information Processing    |
-|  5 | D                    | Cell cycle control, cell division, chromosome partitioning    | Genetic Information Processing    |
-|  6 | O                    | Posttranslational modification, protein turnover, chaperones  | Genetic Information Processing    |
-|  7 | M                    | Cell wall/membrane/envelope biogenesis                        | Cellular Structure & Organization |
-|  8 | N                    | Cell motility                                                 | Cellular Structure & Organization |
-|  9 | Z                    | Cytoskeleton                                                  | Cellular Structure & Organization |
-| 10 | W                    | Extracellular structures                                      | Cellular Structure & Organization |
-| 11 | U                    | Intracellular trafficking, secretion, and vesicular transport | Cellular Structure & Organization |
-| 12 | Y                    | Nuclear structure                                             | Cellular Structure & Organization |
-| 13 | C                    | Energy production and conversion                              | Metabolism & Energy Production    |
-| 14 | E                    | Amino acid transport and metabolism                           | Metabolism & Energy Production    |
-| 15 | F                    | Nucleotide transport and metabolism                           | Metabolism & Energy Production    |
-| 16 | G                    | Carbohydrate transport and metabolism                         | Metabolism & Energy Production    |
-| 17 | H                    | Coenzyme transport and metabolism                             | Metabolism & Energy Production    |
-| 18 | I                    | Lipid transport and metabolism                                | Metabolism & Energy Production    |
-| 19 | P                    | Inorganic ion transport and metabolism                        | Metabolism & Energy Production    |
-| 20 | Q                    | Secondary metabolites biosynthesis, transport and catabolism  | Metabolism & Energy Production    |
-| 21 | T                    | Signal transduction mechanisms                                | Cellular Communication & Defense  |
-| 22 | V                    | Defense mechanisms                                            | Cellular Communication & Defense  |
-| 23 | X                    | Mobilome: prophages, transposons                              | Cellular Communication & Defense  |
-| 24 | R                    | General function prediction only                              | Poorly Characterized / Unknown    |
-| 25 | S                    | Function unknown                                              | Poorly Characterized / Unknown    |
-| 26 | None                 | Function unknown                                              | Poorly Characterized / Unknown    |
-
-The resulting `all_combined.txt` contains the merged information from two of the three summary files together with some extra columns, including the type of the original gene cluster that became a synteny gene cluster and the COG24 group definition, both of which we use later. A snippet of the table looks something like this:
-
-|    | __genome_name__ | __gene_caller_id__ | __source_gene_cluster_id__ | __node_id__ | __region_id__ | __region_type__ | __KEGG_Class_ACC__ | __KEGG_BRITE_ACC__ | __KEGG_Module_ACC__ | __KOfam_ACC__ | __COG24_PATHWAY_ACC__ | __COG24_FUNCTION_ACC__ | __COG24_CATEGORY_ACC__ | __COG24_FUNCTION__ | __node_type__ | __node_x__ | __node_y__ | __genome_count__ | __gene_cluster_type__ | __definition__ | __functional_group__ |
-|  0 | HIMB122       |              363 | GC_00000001              | GC_00000001_1 |          65 | backbone      | None             | ko00001          | None              | K03704      | None                | COG1278              | K                    | Cold shock protein, CspA family (CspC) (PDB:1C9O) | duplication |      723 |        0 |             29 | core                | Transcription | Genetic Information Processing |
-|  1 | HIMB140       |              355 | GC_00000001              | GC_00000001_1 |          65 | backbone      | None             | ko00001          | None              | K03704      | None                | COG1278              | K                    | Cold shock protein, CspA family (CspC) (PDB:1C9O) | duplication |      723 |        0 |             29 | core                | Transcription | Genetic Information Processing |
-|  2 | HIMB1488      |              386 | GC_00000001              | GC_00000001_1 |          65 | backbone      | None             | ko00001          | None              | K03704      | None                | COG1278              | K                    | Cold shock protein, CspA family (CspC) (PDB:1C9O) | duplication |      723 |        0 |             29 | core                | Transcription | Genetic Information Processing |
-|  3 | HIMB1491      |              353 | GC_00000001              | GC_00000001_1 |          65 | backbone      | None             | ko00001          | None              | K03704      | None                | COG1278              | K                    | Cold shock protein, CspA family (CspC) (PDB:1C9O) | duplication |      723 |        0 |             29 | core                | Transcription | Genetic Information Processing |
-|  4 | HIMB1493      |              332 | GC_00000001              | GC_00000001_1 |          65 | backbone      | None             | ko00001          | None              | K03704      | None                | COG1278              | K                    | Cold shock protein, CspA family (CspC) (PDB:1C9O) | duplication |      723 |        0 |             29 | core                | Transcription | Genetic Information Processing |
-| (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) | (...) |
-
 ### Calculating summary statistics on the combined table
 
-With the `all_combined.txt` file in place we can now generate the summary statistics for the pangenome graph. A dedicated script handles this, and you can run it with the following command once the files are in the right places.
+With the combined tables in place we can now generate the summary statistics for the pangenome graph. A dedicated script handles this, and you can run it with the following command once the files are in the right places (`--remove_rna` leaves out the tRNA and rRNA genes, which are 886 gene calls in 42 SynGCs; `--font` sets the font of the figures, and the scripts keep their default font if it is not installed on your system).
 
 ```bash
 python3 00_SCRIPTS/summary_statistics.py \
-        -c 02_RESULTS/all_combined.txt \
-        -d 02_RESULTS/ \
-        -pw 9.69 \
-        -ph 6.27
+        -g 02_RESULTS/GENESxSYNGCs_combined.txt \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        --species Undatipelagibacter \
+        -d 02_RESULTS/Undatipelagibacter \
+        -pw 6.27 \
+        -ph 3.80 \
+        --remove_rna \
+        --font "Helvetica Neue"
 ```
 
 This will generate four summary tables for you. First the `synteny_gene_clusters_summary.txt` file includes information about the different synteny gene cluster types (`node_type`). We want to make sure to see a nice 100% in the last two columns to make sure that no gene call was left out.
 
-|       | __node_type__     |   __num_syn_cluster__ |   __num_gene_calls__ |   __percent_syn_cluster__ |   __percent_gene_calls__ |
-| 0     | accessory     |               855 |             6330 |               22.0816 |              14.3991 |
-| 1     | core          |              1186 |            34394 |               30.6302 |              78.2375 |
-| 2     | duplication   |               107 |             1065 |               2.76343 |               2.4226 |
-| 3     | rearrangement |               350 |              798 |               9.03926 |              1.81525 |
-| 4     | singleton     |              1374 |             1374 |               35.4855 |               3.1255 |
-| Total |               |              3872 |            43961 |                   100 |                  100 |
+| |**node_type**|**num_syn_cluster**|**num_gene_calls**|**percent_syn_cluster**|**percent_gene_calls**|
+|:--|:--|--:|--:|--:|--:|
+|0|accessory|856|6333|22.0846|14.3965|
+|1|core|1186|34394|30.5986|78.186|
+|2|duplication|109|1094|2.81218|2.48693|
+|3|rearrangement|351|795|9.05573|1.80723|
+|4|singleton|1374|1374|35.4489|3.12344|
+|Total||3876|43990|100|100|
 
 Similar to the `synteny_gene_clusters_summary.txt` file we have the second summary table the `gene_clusters_summary.txt` that includes information about the different gene cluster types (`gene_cluster_type`) that created the synteny gene clusters. And again we check for 100% in the last two columns to make sure everything is in place.
 
-|       | __gene_cluster_type__   |   __num_gene_cluster__ |   __num_gene_calls__ |   __percent_gene_cluster__ |   __percent_gene_calls__ |
-| 0     | accessory           |               1016 |             7182 |                28.1909 |              16.3372 |
-| 1     | core                |               1212 |            35401 |                33.6293 |              80.5282 |
-| 2     | singleton           |               1376 |             1378 |                38.1798 |               3.1346 |
-| Total |                     |               3604 |            43961 |                    100 |                  100 |
+| |**gene_cluster_type**|**num_gene_cluster**|**num_gene_calls**|**percent_gene_cluster**|**percent_gene_calls**|
+|:--|:--|--:|--:|--:|--:|
+|0|accessory|1016|7182|28.1831|16.3264|
+|1|core|1213|35430|33.6477|80.541|
+|2|singleton|1376|1378|38.1692|3.13253|
+|Total||3605|43990|100|100|
 
 And you probably guessed it, we have a third similar table `regions_summary.txt` that includes the same information but based on the pangenome graphs regions.
 
-|       | __region_type__   |   __num_gene_calls__ |   __num_regions__ |   __num_syn_cluster__ |   __percent_syn_cluster__ |   __percent_gene_calls__ |   __percent_regions__ |
-| 0     | backbone      |            35090 |           163 |              1210 |                 31.25 |              79.8208 |           48.9489 |
-| 1     | variable      |             8871 |           170 |              2662 |                 68.75 |              20.1792 |           51.0511 |
-| Total |               |            43961 |           333 |              3872 |                   100 |                  100 |               100 |
+| |**region_type**|**num_gene_calls**|**num_regions**|**num_syn_cluster**|**percent_syn_cluster**|**percent_gene_calls**|**percent_regions**|
+|:--|:--|--:|--:|--:|--:|--:|--:|
+|0|backbone|35235|164|1215|31.3467|80.0977|48.8095|
+|1|variable|8755|172|2661|68.6533|19.9023|51.1905|
+|Total||43990|336|3876|100|100|100|
 
 The final summary table `conversion_summary` combines the information of all three other files and shows the conversion from gene cluster to synteny gene cluster to region and the number of gene calls per these conversion.
 
-|       | __gene_cluster_type__   | __node_type__     | __region_type__   |   __num_syn_cluster__ |   __num_gene_cluster__ |   __num_gene_calls__ |   __percent_gene_cluster__ |   __percent_syn_cluster__ |   __percent_gene_calls__ |   __conversion_factor__ |
-| 0     | accessory           | accessory     | variable      |               855 |                855 |             6330 |                23.7236 |               22.0816 |              14.3991 |                   1 |
-| 1     | accessory           | duplication   | variable      |                52 |                 18 |              170 |               0.499445 |               1.34298 |             0.386706 |             2.88889 |
-| 2     | accessory           | rearrangement | variable      |               342 |                143 |              682 |                3.96781 |               8.83264 |              1.55138 |             2.39161 |
-| 3     | core                | core          | backbone      |              1183 |               1183 |            34307 |                32.8246 |               30.5527 |              78.0396 |                   1 |
-| 4     | core                | core          | variable      |                 3 |                  3 |               87 |              0.0832408 |             0.0774793 |             0.197903 |                   1 |
-| 5     | core                | duplication   | Both          |                37 |                 15 |              506 |               0.416204 |              0.955579 |              1.15102 |             2.46667 |
-| 6     | core                | duplication   | backbone      |                12 |                  6 |              348 |               0.166482 |              0.309917 |             0.791611 |                   2 |
-| 7     | core                | duplication   | variable      |                 2 |                  1 |               37 |              0.0277469 |             0.0516529 |            0.0841655 |                   2 |
-| 8     | core                | rearrangement | variable      |                 8 |                  4 |              116 |               0.110988 |              0.206612 |              0.26387 |                   2 |
-| 9     | singleton           | duplication   | variable      |                 4 |                  2 |                4 |              0.0554939 |              0.103306 |           0.00909897 |                   2 |
-| 10    | singleton           | singleton     | variable      |              1374 |               1374 |             1374 |                38.1243 |               35.4855 |               3.1255 |                   1 |
-| Total |                     |               |               |              3872 |               3604 |            43961 |                    100 |                   100 |                  100 |             1.07436 |
+| |**gene_cluster_type**|**node_type**|**region_type**|**num_syn_cluster**|**num_gene_cluster**|**num_gene_calls**|**percent_gene_cluster**|**percent_syn_cluster**|**percent_gene_calls**|**conversion_factor**|
+|:--|:--|:--|:--|--:|--:|--:|--:|--:|--:|--:|
+|0|accessory|accessory|variable|856|856|6333|23.7448|22.0846|14.3965|1|
+|1|accessory|duplication|variable|53|18|170|0.499307|1.36739|0.386451|2.94444|
+|2|accessory|rearrangement|variable|343|142|679|3.93897|8.84933|1.54353|2.41549|
+|3|core|core|backbone|1186|1186|34394|32.8988|30.5986|78.186|1|
+|4|core|duplication|Both|39|16|543|0.443828|1.00619|1.23437|2.4375|
+|5|core|duplication|backbone|13|7|377|0.194175|0.335397|0.857013|1.85714|
+|6|core|rearrangement|variable|8|4|116|0.110957|0.206398|0.263696|2|
+|7|singleton|duplication|variable|4|2|4|0.0554785|0.103199|0.00909298|2|
+|8|singleton|singleton|variable|1374|1374|1374|38.1137|35.4489|3.12344|1|
+|Total||||3876|3605|43990|100|100|100|1.07517|
 
 The script also generated a figure `conversion_summary_sankey.png` to visualize this exact information as a nice sankey diagram. This figure is the second part of the paper's __Figure 1__.
 
@@ -371,17 +419,26 @@ The script also generated a figure `conversion_summary_sankey.png` to visualize 
 
 ## Functional distributions plots and VR/BR comparisons
 
-The __Figure 2__ of the paper shows the functional distributions patterns of the pangenome graph's variable regions. The following script generates these patterns, creates a dendrogram based on the patterns and calculates the Hellinger distance violin plots based on 10,000 subsampling runs.
+The __Figure 2__ of the paper shows the functional distributions patterns of the pangenome graph's variable regions. The following script generates these patterns, creates a dendrogram based on the patterns and calculates the Hellinger distance violin plots based on 10,000 null rounds of consecutive backbone genes.
 
-Under the hood, the script does three things in sequence. (1) for every variable region it counts the genes that fall into each of the five simplified COG24 functional groups defined earlier and normalizes them into a proportion vector, which is what you see as the stacked bar plot in the middle column of __Figure 2__. (2) it clusters these per-region proportion vectors with Ward linkage on Euclidean distances and draws the dendrogram on the left; cutting that dendrogram at the height shown in the figure creates the eight functional clusters that we discussed in the paper. (3) for each VR the script computes the Hellinger distance between its functional proportion vector and the proportion vector of the full backbone, which gives the black dot on the right-hand side of the figure. To assess whether that observed distance is unusual, the script draws 10,000 random samples of backbone genes matched in size to the VR and computes the Hellinger distance between those. The resulting null distribution is plotted as the gray violin behind the dot, and a dot falling outside its own violin indicates a VR whose functional composition differs significantly from what you would expect by simply subsampling the backbone.
+Under the hood, the script does three things in sequence. (1) for every variable region it counts the genes that fall into each COG24 category and normalizes them into a proportion vector, which is what you see as the stacked bar plot in the middle column of __Figure 2__ (the bars show the 11 most frequent categories, and all others as 'Others'). (2) it clusters these per-region proportion vectors with Ward linkage on Euclidean distances and draws the dendrogram on the left; cutting that dendrogram at the height shown in the figure creates the six functional clusters that we discussed in the paper. (3) it tests whether the genes of a VR differ in function from the backbone of their own genome. For each genome, the script computes the Hellinger distance between the COG24 categories of its genes in the VR and those of its backbone genes, and compares it with 10,000 windows of the same number of consecutive backbone genes of that genome, which turns the distance into a z-score. For every VR, the script tests the genome with the most genes in the region (`--statistic max_expansion`), and corrects the p-values of all VRs for multiple testing (Benjamini–Hochberg). The null distribution of this z-score is plotted as the gray violin, the observed z-score as the black dot on the right-hand side of the figure, and the q-value (with the number of genes of the tested genome) next to it. Only the VRs in which at least one genome has five or more genes are tested and clustered (`--min_genes 5`), which are 46 of the 172 VRs; 18 of them have a q-value below 0.05. The file `00_SCRIPTS/functional_distribution_statistics.md` describes the test in more detail.
 
 ```bash
 python3 00_SCRIPTS/functional_distribution_clustering.py \
-        -c 02_RESULTS/all_combined.txt \
-        -d 02_RESULTS/ \
+        -g 02_RESULTS/GENESxSYNGCs_combined.txt \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        --species Undatipelagibacter \
+        -d 02_RESULTS/Undatipelagibacter \
         -pw 6.27 \
-        -ph 9.69 \
-        -r 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY/REGIONS.txt
+        -ph 6.27 \
+        --max_categories 11 \
+        --remove_rna \
+        --functions COG24_CATEGORY_ACC \
+        --statistic max_expansion \
+        --min_genes 5 \
+        --num_clusters 6 \
+        --legend_columns 7 \
+        --font "Helvetica Neue"
 ```
 
 {% include IMAGE path="images/functional_distribution_clustering.png" width="70" caption="Clustering of VRs based on their functional profile" %}
@@ -390,211 +447,256 @@ At the same time the script generates the related supplementary figure, showing 
 
 {% include IMAGE path="images/functional_distribution_by_artifact.png" width="50" %}
 
+## Variable regions shared across genera
+
+__Figure 3__ of the paper shows a variable region that the pangenome graphs of all six *Pelagibacterales* genera share. The script [pvr_finder.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/pvr_finder.py) searches the combined tables of all genera for such regions in two steps. First, it compares the functional content of every region with every region of the other genera: a pair passes when the COG24 categories of their gene calls are similar enough (one minus their Hellinger distance is at least `--similarity-threshold`, here 0.75) and both regions have at least five SynGCs. Second, it compares the surroundings of the pairs that passed: a pair passes when the ten graph positions upstream and downstream of both regions share at least three COG24 functions. A candidate is a set of regions, one per genus, in which every pair passed both steps.
+
+```bash
+python3 00_SCRIPTS/pvr_finder.py \
+        --similarity-threshold 0.75 \
+        -g 02_RESULTS/GENESxSYNGCs_combined.txt \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        -r 02_RESULTS/REGIONS_combined.txt \
+        -d 02_RESULTS/PVR \
+        -pw 6.27 \
+        -ph 6.27 \
+        --max_categories 11 \
+        --color_species Undatipelagibacter \
+        --font "Helvetica Neue"
+```
+
+```no-copy
+loaded 6 species: Atlantikopelagibacter (1 component), Coralipelagibacter (1 component), Fontibacterium (1 component), Pelagibacter (1 component), Undatipelagibacter (1 component), Xanthinipelagibacter (1 component) (1752 regions, 14774 SynGCs, 83349 gene calls)
+warning: 219 of 219 RNA SynGCs have no Transfer_RNAs annotation; in the flanks and function lists they all count as one and the same function, 'RNA'
+ORI (KOfam K02313) x position per species and component: Atlantikopelagibacter 1: 0, Xanthinipelagibacter 1: 0, Coralipelagibacter 1: 0, Fontibacterium 1: 0, Pelagibacter 1: 0, Undatipelagibacter 1: 0
+02_RESULTS/PVR/region_distribution.tsv: 1727 rows
+02_RESULTS/PVR/similar_regions.tsv: 276 rows
+02_RESULTS/PVR/similar_flanks.tsv: 35285 rows
+02_RESULTS/PVR/pvr_candidates.tsv: 1 rows
+02_RESULTS/PVR/pvr_candidates.svg/.png: 1 candidates on 1 pages (pvr_candidates)
+```
+
+The search finds a single candidate, the variable region in __Figure 3__. For each genus, `02_RESULTS/PVR/pvr_candidates.tsv` lists the region, its size, its distance from the origin of replication (the DnaA SynGC, which is at the start of every graph since the workflow reoriented every genome to start with DnaA), and its functions:
+
+|**genus**|**region**|**SynGCs**|**graph positions from the ORI**|
+|:--|--:|--:|--:|
+|*Atlantikopelagibacter*|10|176|146|
+|*Coralipelagibacter*|28|199|177|
+|*Fontibacterium*|48|240|248|
+|*Pelagibacter*|52|552|190|
+|*Undatipelagibacter*|32|978|209|
+|*Xanthinipelagibacter*|14|175|130|
+
+The script also draws the COG24 categories of the gene calls of the candidate region in every genus, colored the same way as the functional figures of *Undatipelagibacter* above:
+
+{% include IMAGE path="images/pvr_candidates.png" width="70" caption="The COG24 categories of the gene calls of the variable region shared by six Pelagibacterales genera (Supplementary Figure 3 in the manuscript)." %}
+
 ## Metrics of the pangenome graph
 
 The following command generates the results we used in the third chapter and especially all figures related to the pangenome graph metrics.
 
-The script reads the per-region Complexity, Expansion, Diversity, Weight and Composite Variability Score values directly from the `REGIONS.txt` summary table. These values are computed inside `anvi-pan-genome-graph` according to the mathematical definitions given in the next subsection. From this table the script produces two complementary outputs. (1) it sorts all variable regions by their CVS and plots the ranked curve shown in the upper-right of __Figure 4__, together with a log curve to see whether the CVS values follow a log like decrease. (2) it clusters variable regions by Complexity and Expansion using Ward linkage and cuts the resulting dendrogram into four groups, which correspond to the four topological categories shown at the bottom of __Figure 4__ ('high complexity / high expansion', 'high complexity / low expansion', 'medium / medium', and 'low / low').
+The script reads the per-region Complexity, Expansion, Diversity, Weight and Composite Variability Score values directly from the combined `REGIONS` table. These values are computed inside `anvi-pan-genome-graph` according to the mathematical definitions given in the next subsection. From this table the script produces three complementary outputs. (1) it ranks the variable regions with a Complexity above zero by their CVS (95 of the 172 VRs; the CVS of all others is zero, since a geometric mean is zero as soon as one of its terms is) and plots the ranked curve shown in the upper-left of __Figure 4__, together with a least-squares fit of an exponential decay to see whether the CVS values follow an exponential decrease. (2) it clusters the same variable regions by Complexity and Expansion using Ward linkage and cuts the resulting dendrogram into five groups, which correspond to the five topological categories shown at the bottom of __Figure 4__. (3) it plots the geometric and the arithmetic CVS of all 172 variable regions as ranked curves on a page of their own (__Supplementary Figure 11__).
 
 ```bash
 python3 00_SCRIPTS/metrics_clustering.py \
-        -c 02_RESULTS/all_combined.txt \
-        -d 02_RESULTS/ \
+        -r 02_RESULTS/REGIONS_combined.txt \
+        --species Undatipelagibacter \
+        -d 02_RESULTS/Undatipelagibacter \
         -pw 6.27 \
-        -ph 6.27 \
-        -r 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY/REGIONS.txt
+        -ph 5.45 \
+        --num_clusters 5 \
+        --font "Helvetica Neue"
 ```
 
 The script includes, among other calculations, the calculation of the Pearson Correlation Coefficient (r), that we used to test a linear relationship between Complexity and Expansion. The test output will be directly printed in the terminal you used to run the script and will look like this.
 
 ```bash
-n(VR) = 170
+Exponential fit of the Geometric CVS (95 VRs with a complexity above zero): CVS = 0.6716 * exp(-0.01897 * rank), R-squared = 0.930
+
+n(VR) = 172
 
 Descriptive stats (VR only):
-        complexity_mm_scaled  expansion_mm_scaled
-mean                0.090374             0.068984
-median              0.045455             0.022727
-std                 0.158464             0.132202
-min                 0.000000             0.011364
-max                 1.000000             1.000000
+        complexity  expansion_log
+mean      0.071221       0.298389
+median    0.035714       0.238046
+std       0.120943       0.191309
+min       0.000000       0.150190
+max       0.750000       0.957470
 
-Spearman rho = +0.527  (p = 1.6e-13)
-Pearson  r   = +0.679  (p = 2.61e-24)
-Bootstrap 95% CI for rho: [+0.386, +0.644]
+Spearman rho = +0.547  (p = 8.04e-15)
+Pearson  r   = +0.598  (p = 4.624e-18)
+Bootstrap 95% CI for rho: [+0.412, +0.663]
 
 --- OLS regression (VR only) ---
-========================================================================================
-                           coef    std err          t      P>|t|      [0.025      0.975]
-----------------------------------------------------------------------------------------
-Intercept                0.0178      0.009      2.069      0.040       0.001       0.035
-complexity_mm_scaled     0.5664      0.047     11.984      0.000       0.473       0.660
-========================================================================================
-R-squared = 0.461
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      0.2310      0.014     16.964      0.000       0.204       0.258
+complexity     0.9460      0.097      9.729      0.000       0.754       1.138
+==============================================================================
+R-squared = 0.358
 ```
 
 The script will print the upper part of the paper's __Figure 4__. The lower part was generated from the visualized pangenome graph (and it will take a relatively long time to run, so beware).
 
 {% include IMAGE path="images/metrics_clustering.png" width="70" %}
 
-The continuity and unimodality analysis of the CVS curve mentioned in the same chapter was performed with the following command. It does three things, a Hartigan's dip test for unimodality a PELT changepoint analysis and a distribution fitting.
+The second figure of the script, `metrics_clustering_cvs.png` (__Supplementary Figure 11__), shows the ranked geometric and arithmetic CVS of all variable regions, with a red background behind the VRs with a Complexity above zero and a turquoise background behind those with a Complexity of zero:
+
+{% include IMAGE path="images/metrics_clustering_cvs.png" width="70" %}
+
+The continuity and unimodality analysis of the CVS curve mentioned in the same chapter was performed with the following command. It tests whether the CVS values of the variable regions with a CVS above zero form one continuous distribution or fall into distinct groups, and does three things: a Hartigan's dip test for unimodality, a PELT changepoint analysis on the ranked CVS values, and a distribution fitting that compares a single log-normal distribution with Gaussian mixture models.
 
 ```bash
- python3 00_SCRIPTS/cvs_continuity_analysis.py \
-        --input 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY/REGIONS.txt \
-        --output 02_RESULTS/cvs_continuity.png
+python3 00_SCRIPTS/cvs_continuity_analysis.py \
+        -r 02_RESULTS/REGIONS_combined.txt \
+        --species Undatipelagibacter \
+        -d 02_RESULTS/Undatipelagibacter \
+        -pw 6.27 \
+        -ph 5.00 \
+        --font "Helvetica Neue"
 ```
 
-```bash
-  Input table : 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY/REGIONS.txt
-  CVS column  : composite_variability_score
-  Rows read   : 341
-  variable regions: 170
-    CVS >  0  : 92  (analysed)
-    CVS <= 0  : 78  (excluded)
+```no-copy
+  CVS column  : composite_variability_score_geometric
+  Regions     : 345
+  variable    : 172
+    CVS >  0  : 95  (analysed)
+    CVS <= 0  : 77  (excluded)
 
 ======================================================================
   CVS CONTINUITY ANALYSIS
 ======================================================================
 
-  Input: 92 variable regions with CVS > 0
-  Range: 0.066 – 0.994
-  Mean:  0.250  |  Median: 0.193
+  Input: 95 variable regions with CVS > 0
+  Range: 0.084 – 0.908
+  Mean:  0.311  |  Median: 0.268
 
 ----------------------------------------------------------------------
   1. Hartigan's dip test for unimodality
 ----------------------------------------------------------------------
-  Dip statistic : 0.0280
-  P-value       : 0.9120
+  Dip statistic : 0.0227
+  P-value       : 0.9911
   Result        : No evidence for multimodality (unimodal)
 
 ----------------------------------------------------------------------
   2. PELT changepoint analysis (BIC penalty)
 ----------------------------------------------------------------------
-  Penalty (BIC) : 4.52
+  Penalty (BIC) : 4.55
   Changepoints  : 0
   Result        : No significant inflection point detected
 
 ----------------------------------------------------------------------
   3. Distribution fitting (log-normal vs. Gaussian mixtures)
 ----------------------------------------------------------------------
-  Log-normal        : AIC = -137.81  |  BIC = -130.25
-  GMM (1-component)  : AIC = -63.14  |  BIC = -58.10
-  GMM (2-component)  : AIC = -125.23  |  BIC = -112.63
-  GMM (3-component)  : AIC = -125.64  |  BIC = -105.47
+  Log-normal        : AIC = -112.75  |  BIC = -105.09
+  GMM (1-component)  : AIC = -79.06  |  BIC = -73.95
+  GMM (2-component)  : AIC = -108.94  |  BIC = -96.17
+  GMM (3-component)  : AIC = -107.93  |  BIC = -87.50
 
-  ΔAIC (2-component GMM − log-normal) : 12.58
+  ΔAIC (2-component GMM − log-normal) : 3.81
   Result : Log-normal (single distribution) fits better
 
 ======================================================================
+
+  Figure: 02_RESULTS/Undatipelagibacter/cvs_continuity.svg and .png
 ```
+
+{% include IMAGE path="images/cvs_continuity.png" width="70" caption="Continuity of the CVS. (a) The CVS values of the variable regions with a CVS above zero, ranked from the highest; changepoints found by the PELT analysis would be marked as dashed lines. (b) The distribution of the CVS values with the fitted log-normal distribution. (c) The same distribution with the two-component Gaussian mixture model (solid) and its two components (dashed)." %}
 
 ### Complexity, expansion, weight, and diversity
 
-This subsection gives the formal definitions of the four metrics we use, along with the supporting notation. You can safely skip ahead if you only want to run the pipeline; the math is here so that anyone who wants to reimplement them can do so directly from the equations.
+This subsection gives the formal definitions of the four metrics we use, along with the supporting notation. You can safely skip ahead if you only want to run the pipeline; the math is here so that anyone who wants to reimplement them can do so directly from the equations. Every metric is computed from its region alone and lies between 0 and 1, so the metrics of different regions and different pangenome graphs can be compared directly.
 
-- Let $\mathbb{G} = \{g_1, g_2, \ldots, g_G\}$ be the set of genomes in the dataset and $G = \|\mathbb{G}\|$ its cardinality.
+- Let $\mathbb{N} = \lbrace n_1, n_2, \ldots, n_N \rbrace$ be the set of genomes in the dataset (more precisely, in the graph component the VR belongs to) and $N = \lvert \mathbb{N} \rvert$ its cardinality.
 
-- Let $\mathbb{H} = \{h_1, h_2, \ldots, h_H\}$ be the set of genomes in which the VR is present and $H = \|\mathbb{H}\|$ its cardinality.
+- Let $\mathbb{G} = \lbrace g_1, g_2, \ldots, g_G \rbrace$ be the set of genomes in which the VR is present and $G = \lvert \mathbb{G} \rvert$ its cardinality, with $\mathbb{G} \subseteq \mathbb{N}$.
 
-- Let $\mathbb{K} = \{k_1, k_2, \ldots, k_K\}$ be the set of distinct synteny gene clusters in the VR and $K = \|\mathbb{K}\|$ its cardinality.
+- Let $\mathbb{S} = \lbrace s_1, s_2, \ldots, s_S \rbrace$ be the set of distinct synteny gene clusters (SynGCs) in the VR and $S = \lvert \mathbb{S} \rvert$ its cardinality, ordered such that $\lvert t(s_1) \rvert \leq \lvert t(s_2) \rvert \leq \cdots \leq \lvert t(s_S) \rvert$, where $t(s_i) \subseteq \mathbb{G}$ is the set of genomes that carry SynGC $s_i$.
 
-- Let $\mathbb{P} = \{p_1, p_2, \ldots, p_P\}$ be the set of unique synteny pathways in the VR, ordered such that $\|f(p_1)\| \leq \|f(p_2)\| \leq \cdots \leq \|f(p_P)\|$, where $f(p_i) \subseteq \mathbb{G}$ is the set of genomes in which pathway $p_i$ occurs.
+- Let $e_i = \lvert h(g_i) \rvert$ be the number of genes contributed by genome $g_i \in \mathbb{G}$, where $h(g_i)$ is the set of genes of $g_i$ in the VR.
 
-- Let $e_i = \|h(g_i)\|$ be the number of genes contributed by genome $g_i \in \mathbb{G}$.
+- Let $a_i$ be the allele of genome $n_i \in \mathbb{N}$: the set of the VR's SynGCs that $n_i$ carries, which is empty for a genome without the VR. A SynGC holds at most one gene of a genome, so the allele of a genome in $\mathbb{G}$ holds as many SynGCs as the genome contributes genes.
 
-- Let $n_i = \|t(k_i)\|$ be the number of supporting genomes $t(k_i) \subseteq \mathbb{G}$ containing gene cluster $k_i \in \mathbb{K}$.
-
-**Complexity (C)**: “How many distinct structural realizations (“paths”) occur from the supporting genome?” Answered by estimating the number of events leading to the degree of variation visible in the region. Unique pathways inside the VR are visited in order by the amount of genomes backing it, starting with the ones that are less well represented within the dataset. Every visit of a pathway that includes at least one genome not already seen before with this method, counts as one additional degree of complexity, until the breadth of genomic contribution includes every genome of the dataset. Afterwards we subtract one from the result to set e.g. backbone regions with just a single straight pathway to zero.
+**Complexity (C)**: “How many distinct structural realizations (“paths”) occur from the supporting genome?” Answered by estimating the number of events leading to the degree of variation visible in the region. The SynGCs of the region are visited in the order of $\mathbb{S}$, starting with the ones that are carried by the fewest genomes. Every visited SynGC that includes at least one genome not already seen before counts as one additional degree of complexity, until every genome in $\mathbb{G}$ is covered. SynGCs that are carried by the same number of genomes are visited in the order in which the pangenome graph stores them. This order can change the result: in the *Undatipelagibacter* graph it does so for two of the 172 VRs, #92 and #186, where other orders would give a $Y$ larger by up to one and two, respectively.
 
 $$
 \begin{align}
     &X_0 = \emptyset,\quad Y = 0\\
-    &\text{for } i = 1, 2, \ldots, P:\\
-    &\quad \text{if}\ f(p_i) \not\subseteq X_{i-1}:\\
-    &\qquad Y \leftarrow Y + 1,\quad X_i = X_{i-1} \cup f(p_i)\\
+    &\text{for } i = 1, 2, \ldots, S:\\
+    &\quad \text{if}\ t(s_i) \not\subseteq X_{i-1}:\\
+    &\qquad Y \leftarrow Y + 1,\quad X_i = X_{i-1} \cup t(s_i)\\
     &\quad \text{else}:\\
     &\qquad X_i = X_{i-1}
 \end{align}
 $$
 
-The result $Y$ is decreased by one to compensate for the fact that a single pathway is always present and then divided by the datasets number of genomes, to weight how high the region can score. Less genomes are less possible pathways.
+The result $Y$ (`num_covering_syngcs` in `REGIONS.txt`) is decreased by one, which sets regions in which a single SynGC covers all genomes (such as backbone regions) to zero, and then divided by $N - 1$, so that the complexity reaches one when every genome needs a SynGC of its own.
 
 $$
 \begin{align}
-    C = \frac{(Y - 1)}{G}
+    C = \frac{Y - 1}{N - 1}
 \end{align}
 $$
 
-**Expansion (E)**: “How much gene content can be inserted in this variable region?” Answered by calculating the maximum number of newly introduced genes by a single genome in the region.
+In a dataset with a single genome, $N - 1$ is zero, and the complexity is set to $C = 0$.
 
+**Expansion (E)**: “How much gene content can be inserted in this variable region?” Answered by the number of genes of the genome with the most genes in the region (`max_expansion` in `REGIONS.txt`), on a log scale that reaches one at 100 genes. On this scale, regions of 1, 2, 5 and 10 genes stay apart (0.15, 0.24, 0.39 and 0.52), and so do regions of 10 and 100 genes.
 
 $$
 \begin{align}
-    E = \max(e_1, e_2, \ldots, e_G)
+    E = \min\Big(1, \frac{\ln(1 + \max(e_1, e_2, \ldots, e_G))}{\ln(1 + 100)}\Big)
 \end{align}
 $$
 
-**Diversity (D)**: “How heterogeneous is the gene content across supporting genomes?” Answered by describing the overall unevenness of synteny gene cluster prevalence. It first calculates the prevalence proportion mi of every synteny gene cluster in the region and then the reversed population variance, therefore VRs splitting in equal SynGC sizes, in terms of genome contributions, score higher. Reverse population variance is calculated by calculating the maximum possible variance first and subtracting the actual VRs population variance from it.
+**Diversity (D)**: “How heterogeneous is the gene content across supporting genomes?” Answered by the graded haplotype diversity: the mean Jaccard distance between the alleles of two different genomes. Since a SynGC is a gene cluster in one synteny context, the alleles capture both gene content and gene order. A genome without the region has the empty allele, so whether a genome carries the region at all counts as variation too, while two genomes that both lack the region do not differ (their distance is zero).
 
 $$
 \begin{align}
-    m_i = \frac{n_i}{G}, \quad \bar{m} = \frac{1}{K} \sum_{i=1}^{K} m_i, \quad \bar{v} = \frac{1}{2} \left( \frac{1}{G} + \frac{G}{G} \right)
+    D = \frac{1}{N(N-1)} \sum_{i \neq j} \Big(1 - \frac{\lvert a_i \cap a_j \rvert}{\lvert a_i \cup a_j \rvert}\Big)
 \end{align}
 $$
+
+Unlike Nei's haplotype diversity, which only asks whether two alleles are identical, $D$ counts how much two alleles differ, and it equals Nei's measure where the alleles share nothing. A backbone region has a single allele, so its diversity is zero.
+
+**Weight (W)**: “How high is the variable region's impact?” Answered by describing the potential significance of a given VR within the genomic landscape through the fraction of genomes that carry it.
 
 $$
 \begin{align}
-    D = \frac{1}{2} \left( \left( \frac{1}{G} - \bar{v} \right)^2 + \left( \frac{G}{G} - \bar{v} \right)^2 \right) - \frac{1}{K} \sum_{i=1}^{K} (m_i - \bar{m})^2
+    W = \frac{G}{N}
 \end{align}
 $$
 
-**Weight (W)**: “How high is the variable region's impact?” Answered by describing the potential significance of a given VR within the genomic landscape through the fraction of $H$ and $G$.
+**Composite Variability Score (CVS)** “How _special_ is the variable region?” Answered by calculating the degree of genomic variation inside a given VR. We use the geometric mean to balance four different terms, requiring higher scores in all metrics to reach a high CVS score. Since all four metrics already lie between 0 and 1, they enter the CVS as they are, without any normalization.
 
 $$
 \begin{align}
-    W = \frac{H}{G}
+    CVS = (C \cdot D \cdot E \cdot W)^{\frac{1}{4}}
 \end{align}
 $$
 
-**Composite Variability Score (CVS)** “How _special_ is the variable region?” Answered by calculating the degree of genomic variation inside a given VR. We use the geometric mean to balance four different terms, requiring higher scores in all metrics to reach a high CVS score.
-
-$$
-\begin{align}
-    CVS = (C' D' E' W')^{\frac{1}{4}}
-\end{align}
-$$
-
-For the calculation of the CVS, all terms are normalized according to min-max normalization.
-
-$$
-\begin{align}
-    Z_{\min} = \min(Z), \quad Z_{\max} = \max(Z)
-\end{align}
-$$
-
-$$
-\begin{align}
-    Z' = \frac{(Z - Z_{\min})}{(Z_{\max} - Z_{\min})}
-\end{align}
-$$
+A region with a Complexity of zero therefore has a CVS of zero. `REGIONS.txt` also reports the arithmetic mean of the four metrics (`composite_variability_score_arithmetic`), which Supplementary Figure 11 shows next to the geometric one.
 
 ## Position-wise sequence comparisons around the highly divergent Skp gene
 
-The volcano-shaped sequence similarity profile around region #148 in __Figure 5__ is one of the most interesting findings of our paper because it shows that what looks like a single highly variable gene at the pangenome graph level (the _Skp_ gene, which split into twelve distinct SynGCs) is actually the middle of a sequence similarity gradient. To regenerate the data for this we need to drop down to the underlying amino acid sequences and align them column-by-column across all 29 genomes.
+The volcano-shaped sequence similarity profile around region #152 in __Figure 5__ is one of the most interesting findings of our paper because it shows that what looks like a single highly variable gene at the pangenome graph level (the _Skp_ gene, which split into twelve distinct SynGCs) is actually the middle of a sequence similarity gradient. To regenerate the data for this we need to drop down to the underlying amino acid sequences and align them column-by-column across all 29 genomes.
 
-We split this analysis into two runs of the same script because of an intermediate step that needs anvi'o programs. The first execution with the `--preprocess` flag scans `all_combined.txt` for the user-supplied region IDs (here `147 148 149 150 151`, which covers the envelope biogenesis operon and a few extra SynGCs on either side) and writes out a list of the conventional gene cluster IDs that those regions correspond to. Anvi'o's gene cluster export program expects GC IDs rather than SynGC or region IDs, so this preprocessing step is what bridges the pangenome graph world back into the conventional pangenome world.
+We split this analysis into two runs of the same script because of an intermediate step that needs anvi'o programs. The first execution with the `--preprocess` flag scans the combined tables for the user-supplied region IDs (here `151 152 153 154 155 229 230 231 232 233`, which covers the envelope biogenesis operon and a few extra SynGCs on either side) and writes out a list of the conventional gene cluster IDs that those regions correspond to (`gene_clusters.txt` in the new folder `02_RESULTS/Undatipelagibacter/SIMILARITY-PER-POSITION`). Anvi'o's gene cluster export program expects GC IDs rather than SynGC or region IDs, so this preprocessing step is what bridges the pangenome graph world back into the conventional pangenome world.
 
 ```bash
 python3 00_SCRIPTS/similarity_per_position.py \
-        -c 02_RESULTS/all_combined.txt \
-        -d 02_RESULTS/ \
-        -f 147 148 149 150 151 \
+        -g 02_RESULTS/GENESxSYNGCs_combined.txt \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        --species Undatipelagibacter \
+        -d 02_RESULTS/Undatipelagibacter \
+        --remove_rna \
+        -f 151 152 153 154 155 229 230 231 232 233 \
         --preprocess
 ```
 
 Running `anvi-get-sequences-for-gene-clusters` we can then export these gene clusters from the {% include ARTIFACT name='genomes-storage-db' %} and {% include ARTIFACT name='pan-db' %}. The `--split-output-per-gene-cluster` flag produces one FASTA file per gene cluster, each containing the amino acid sequences of every contributing genome aligned within that cluster.
 
-This command requires us to leave the conda environment for `henoch_et_al_2026` and activate `anvio-dev` temporarly:
+This command requires us to leave the conda environment for `henoch_et_al_2026` and activate `anvio-dev` temporarly. While we are there, we also use the program {% include PROGRAM name="anvi-summarize" %} to summarize the pangenome, since several analyses below need the amino acid sequences of every gene in the *Undatipelagibacter* pangenome, which are in the gene clusters summary file:
 
 ```bash
 # deactivate henoch_et_al_2026 and activate anvio-dev
@@ -602,11 +704,19 @@ conda deactivate
 conda activate anvio-dev
 
 # get the sequences of interest
-anvi-get-sequences-for-gene-clusters -p 01_DATA/UNDATIPELAGIBACTER-PAN.db \
-                                     -g 01_DATA/UNDATIPELAGIBACTER-GENOMES.db \
-                                     --gene-cluster-ids-file 02_RESULTS/gene_clusters.txt \
+anvi-get-sequences-for-gene-clusters -p 01_DATA/Undatipelagibacter/03_PAN/Undatipelagibacter-PAN.db \
+                                     -g 01_DATA/Undatipelagibacter/03_PAN/Undatipelagibacter-GENOMES.db \
+                                     --gene-cluster-ids-file 02_RESULTS/Undatipelagibacter/SIMILARITY-PER-POSITION/gene_clusters.txt \
                                      --split-output-per-gene-cluster \
-                                     -O 02_RESULTS/
+                                     -O 02_RESULTS/Undatipelagibacter/SIMILARITY-PER-POSITION/
+
+# summarize the pangenome
+anvi-summarize -p 01_DATA/Undatipelagibacter/03_PAN/Undatipelagibacter-PAN.db \
+               -g 01_DATA/Undatipelagibacter/03_PAN/Undatipelagibacter-GENOMES.db \
+               -o 02_RESULTS/Undatipelagibacter/PAN-SUMMARY
+
+# decompress the key summary file
+gzip -d 02_RESULTS/Undatipelagibacter/PAN-SUMMARY/Undatipelagibacter_gene_clusters_summary.txt.gz
 
 # deactivate anvio-dev and activate henoch_et_al_2026
 conda deactivate
@@ -616,19 +726,28 @@ conda activate henoch_et_al_2026
 A second execution of the script without the `--preprocess` flag reads these per-cluster FASTA files back in and computes the average pairwise amino acid identity (AAI) at each column of the alignment, using BioPython's pairwise comparison routines. The script then orders the SynGCs along the genomic axis and concatenates their per-position AAI values into the single curve plotted in __Figure 5__. Positions in conserved SynGCs end up at the high end of the curve (~97% on average for the flanking operons), positions in the _Skp_ gene drop to the floor (~40%), and positions in the genes neighboring _Skp_ within the same operon take intermediate values, producing the characteristic volcano pattern.
 
 ```bash
-python3 00_SCRIPTS/similarity_per_position.py -c 02_RESULTS/all_combined.txt \
-                                              -d 02_RESULTS/ \
-                                              -pw 6.27 \
-                                              -ph 3.23 \
-                                              -f 147 148 149 150 151
+python3 00_SCRIPTS/similarity_per_position.py \
+        -g 02_RESULTS/GENESxSYNGCs_combined.txt \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        --species Undatipelagibacter \
+        -d 02_RESULTS/Undatipelagibacter \
+        --remove_rna \
+        -pw 6.27 \
+        -ph 3.23 \
+        -f 151 152 153 154 155 229 230 231 232 233 \
+        --xlim 1285 1315 1649 1679 \
+        --font "Helvetica Neue"
 ```
+
+The `--xlim` parameter limits the plot to the synteny positions 1285 to 1315 and 1649 to 1679.
 
 {% include IMAGE path="images/similarity_per_position.png" width="80" caption="The amino acid seuqence identity across graph nodes around Skp" %}
 
+We also included _SurA_ in region 232 on the right side of the plot here. It will be of importance later in the workflow.
 
 The same procedure can in principle be applied to any other variable region of interest by simply changing the `-f` argument to the desired region IDs, which makes this a generic recipe for inspecting fine-grained sequence variation within and around any region the pangenome graph flags as variable.
 
-The prediction of the protein structures in the upper-part of __Figure 5__ was carried out on an high performance computing cluster with Colabfold and are not part of this reproducible workflow. In case you want to still reproduce these structures, all amino acid sequences for the genes in region #148 are included in `02_RESULTS/position_1401_aa.fa` and instructions on how to run Colabfold can be found [here](https://github.com/sokrypton/colabfold).
+The prediction of the protein structures in the upper-part of __Figure 5__ was carried out on an high performance computing cluster with Colabfold and are not part of this reproducible workflow. In case you want to still reproduce these structures, all amino acid sequences for the genes in region #152 are included in `02_RESULTS/Undatipelagibacter/SIMILARITY-PER-POSITION/position_1300_aa.fa` and instructions on how to run Colabfold can be found [here](https://github.com/sokrypton/colabfold).
 
 An onine, ready-to-use version of Colabfold is also available [here](https://colab.research.google.com/github/sokrypton/ColabFold/blob/main/AlphaFold2.ipynb).
 
@@ -644,86 +763,53 @@ To gain deeper insights into the evolutionary forces and mechanisms that maintai
 
 To calculate a high-resolution tree for *Undatipelagibacter*, we used the same 165 alphaproteobacterial single-copy core genes used in Freel et al. in the study titled "*[New SAR11 isolate genomes and global marine metagenomes resolve ecologically relevant units within the Pelagibacterales](https://doi.org/10.1038/s41467-025-67043-6)*", following the reproducible workflow [here](https://merenlab.org/data/sar11-phylogenomics/).
 
-Our workflow below download and unpack anvi'o {% include ARTIFACT name="contigs-db" %} files for *Undatipelagibacter*, download the {% include ARTIFACT name="hmm-source" %} for 165 alphaproteobacterial SCGs, annotate *Undatipelagibacter* {% include ARTIFACT name="contigs-db" %} files with them, extract a superalignmet of SCGs, and compute a tree.
+Our workflow below uses the {% include ARTIFACT name="contigs-db" %} files the pangenome graph workflow generated for *Undatipelagibacter*, downloads the {% include ARTIFACT name="hmm-source" %} for 165 alphaproteobacterial SCGs, annotates the *Undatipelagibacter* {% include ARTIFACT name="contigs-db" %} files with them, extracts a superalignmet of SCGs, and computes a tree.
 
 ---
 
-We downloaded the *Undatipelagibacter* {% include ARTIFACT name="contigs-db" %} files used in our study into our work directory using the following command:
-
-
-```bash
-# make sure you are in the right directory
-cd ~/Henoch_et_al_2026_pangenome_graphs
-
-# Download the contigs-db files (which are actualy coming from the
-# tutorial section of this reproducible workflow at
-# https://merenlab.org/tutorials/undatipelagibacter-pangenome-graph/
-curl -l https://cloud.uol.de/public.php/dav/files/7bRpYznDNBedSRk \
-     -o 01_DATA/CONTIGS-DBs.tar.gz
-```
-
-Next, we unpacked the data file and placed it in a location that follows the structure of our work directory:
+We first downloaded the alphaproteobacterial SCGs used to calculate the global tree described in Freel et al. ([2025](https://doi.org/10.1038/s41467-025-67043-6)):
 
 ```bash
-# unpack under 01_DATA
-tar -zxvf 01_DATA/CONTIGS-DBs.tar.gz -C 01_DATA
-
-# give it a more descriptive name
-mv 01_DATA/CONTIGS-DBs 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs
-
-# remove the archive file
-rm -rf 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs.tar.gz
-
 # activate the anvio-dev environment
 conda deactivate
 conda activate anvio-dev
 
-# migrate the contigs-db files to the latest version
-# of anvi'o
-anvi-migrate 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs/*db \
-             --migrate-quickly
-
-# generate an external-genomes file for quick access
-anvi-script-gen-genomes-file --input-dir 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs/ \
-                             -o 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs.txt
-```
-
-Next, we downloaded the alphaproteobacterial SCGs used to calculate the global tree described in Freel et al. ([2016](https://doi.org/10.1038/s41467-025-67043-6)):
-
-```bash
 # Download the hmm-source
 curl https://merenlab.org/data/sar11-phylogenomics/files/Alphaproteobacterial_SCGs.tar.gz \
-     -o 01_DATA/Alphaproteobacterial_SCGs.tar.gz
+     -o 02_RESULTS/Undatipelagibacter/Alphaproteobacterial_SCGs.tar.gz
 
-# unpack it into the 01_DATA directory
-tar -zxvf 01_DATA/Alphaproteobacterial_SCGs.tar.gz -C 01_DATA
+# unpack it into the 02_RESULTS/Undatipelagibacter directory
+tar -zxvf 02_RESULTS/Undatipelagibacter/Alphaproteobacterial_SCGs.tar.gz -C 02_RESULTS/Undatipelagibacter
 
-# give it a better name
-mv 01_DATA/Alphaproteobacterial_SCGs 01_DATA/ALPHAPROTEOBACTERIAL_SCGs
+# give it a better name (in two steps, so that this also works on
+# file systems that ignore upper and lower case, such as on macOS)
+mv 02_RESULTS/Undatipelagibacter/Alphaproteobacterial_SCGs 02_RESULTS/Undatipelagibacter/ALPHAPROTEOBACTERIAL_SCGs_tmp
+mv 02_RESULTS/Undatipelagibacter/ALPHAPROTEOBACTERIAL_SCGs_tmp 02_RESULTS/Undatipelagibacter/ALPHAPROTEOBACTERIAL_SCGs
 
 # get rid of the archive
-rm -rf 01_DATA/Alphaproteobacterial_SCGs.tar.gz
+rm -rf 02_RESULTS/Undatipelagibacter/Alphaproteobacterial_SCGs.tar.gz
 ```
 
-Next, we ran the anvi'o the {% include ARTIFACT name="hmm-source" %} on all *Undatipelagibacter* {% include ARTIFACT name="contigs-db" %} files to identify alphaproteobacterial SCGs in them, which took about 2 seconds per genome:
+Next, we ran the anvi'o the {% include ARTIFACT name="hmm-source" %} on all *Undatipelagibacter* {% include ARTIFACT name="contigs-db" %} files to identify alphaproteobacterial SCGs in them, which took about 5 seconds per genome:
 
 ```bash
-for genome in 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs/*db
+for genome in 01_DATA/Undatipelagibacter/02_CONTIGS/*db
 do
     anvi-run-hmms -c $genome \
-                  -H 01_DATA/ALPHAPROTEOBACTERIAL_SCGs \
-                  --num-threads 8
+                  -H 02_RESULTS/Undatipelagibacter/ALPHAPROTEOBACTERIAL_SCGs \
+                  --num-threads 8 \
+                  --just-do-it
 done
 ```
 
 Having the `ALPHAPROTEOBACTERIAL_SCGs` as an HMM source (here is making sure using one of the genomes as an example),
 
 ```bash
-anvi-db-info 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs/HIMB122.db
+anvi-db-info 01_DATA/Undatipelagibacter/02_CONTIGS/HIMB122_contigs.db
 
 DB Info (no touch)
 ===============================================
-Database Path ................................: 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs/HIMB122.db
+Database Path ................................: 01_DATA/Undatipelagibacter/02_CONTIGS/HIMB122_contigs.db
 description ..................................: [Not found, but it's OK]
 db_type ......................................: contigs (variant: unknown)
 version ......................................: 25
@@ -742,15 +828,15 @@ AVAILABLE HMM SOURCES
 * 'Transfer_RNAs' (68 models with 30 hits)
 ```
 
-We next generated a super-alignment for each genome where 165 genes are aligned and concatenated across all genomes (which took about 20 seconds):
+We next generated a super-alignment for each genome where 165 genes are aligned and concatenated across all genomes (which took about 3.5 minutes):
 
 ```bash
-# create a directory in 02_RESULTS to store phylogenomics
-# related data
-mkdir 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/
+# create a directory in 02_RESULTS/Undatipelagibacter to store
+# phylogenomics related data
+mkdir -p 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/
 
-anvi-get-sequences-for-hmm-hits --external-genomes 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs.txt \
-                                -o 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs-AA-RAW.fa \
+anvi-get-sequences-for-hmm-hits --external-genomes 01_DATA/Undatipelagibacter/external-genomes.txt \
+                                -o 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs-AA-RAW.fa \
                                 --hmm-source ALPHAPROTEOBACTERIAL_SCGs \
                                 --return-best-hit \
                                 --get-aa-sequences \
@@ -760,18 +846,18 @@ anvi-get-sequences-for-hmm-hits --external-genomes 01_DATA/UNDATIPELAGIBACTER-CO
 Trimmed columns with excessive gaps:
 
 ```
-trimal -in  02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs-AA-RAW.fa \
-       -out 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs-AA.fa \
+trimal -in  02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs-AA-RAW.fa \
+       -out 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs-AA.fa \
        -gt 0.50
 ```
 
 And ran IQTREE to calculate the final tree for genomes:
 
 {:.warning}
-While working on our manuscript, we re-ran the reproducible workflow you are reading many many times. And it became clear to us that in some cases the phylogenomics analysis of the *Undatipelagibacter* genomes will yield ever slightly different trees (most likely as a by product of the maximum likelihood calculations -- when the starting trees chance, the final output after so many iterations also change in tiny amounts). Slight changes in the initial genome trees will give you slightly different numbers after thousands of permutations in downstream analyses on this page, especially Skp co-selection tests below. Please note that none of the trees we came up with changed any of our conclusions or significance scores since the differences were quite minmal. Why this note, then? Well, this note is here in case you want to have *byte-perfect* reproduction of our results. If that is the case, please skip to the [next section](#recovery-and-phylogenetics-of-skp-genes) without running the IQ-TREE analysis below. You already have the genome tree that gave us the outputs you have on this page and in our manuscript in your git clone. If you continue with the IQ-TREE analysis here nothing will change. The following commands will simply overwrite the tree file, and the rest will use your copy rather than the original file. 
+While working on our manuscript, we re-ran the reproducible workflow you are reading many many times. And it became clear to us that in some cases the phylogenomics analysis of the *Undatipelagibacter* genomes will yield ever slightly different trees (most likely as a by product of the maximum likelihood calculations -- when the starting trees chance, the final output after so many iterations also change in tiny amounts). Slight changes in the initial genome trees will give you slightly different numbers after thousands of permutations in downstream analyses on this page, especially Skp co-selection tests below. Please note that none of the trees we came up with changed any of our conclusions or significance scores since the differences were quite minmal. The tree we show at the end of this section is the one that gave us the outputs you have on this page and in our manuscript. Your clone of our repository already contains this tree, so you can skip the IQ-TREE command and the renaming below to keep it; if you run them, your own tree replaces it.
 
 ```bash
-iqtree -s 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS//UNDATIPELAGIBACTER-ALPHASCGs-AA.fa \
+iqtree -s 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs-AA.fa \
        -m LG+F+R10 \
        -T 10 \
        -ntmax 25 \
@@ -782,89 +868,87 @@ iqtree -s 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS//UNDATIPELAGIBACTER-ALPHAS
 Once this is over, we renamed the resulting tree file to a more meaningful name, `UNDATIPELAGIBACTER-ALPHASCGs.newick`,
 
 ```
-mv 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs-AA.fa.treefile \
-   02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick
+mv 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs-AA.fa.treefile \
+   02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick
 ```
 
 The contents of which looked like this:
 
 ```
-(HIMB1597:0.0000223763,((((((((((HIMB1770:0.0000224095,HIMB1493:0.0000010069)77.3/97:0.0000222991,
-HIMB1518:0.0000215109)100/100:0.0190601071,((((((HIMB1636:0.0000000000,HIMB1526:0.0000000000):0.0000000000,
-HIMB1552:0.0000000000):0.0000010069,HIMB1641:0.0000010069)78.8/96:0.0000217393,(HIMB1556:0.0000010069,
-HIMB1702:0.0000010069)77.5/95:0.0000218372)100/100:0.0129613967,HIMB1662:0.0118990338)100/100:0.0042673028,
-HIMB1723:0.0196013815)100/100:0.0024892878)97.6/98:0.0012401690,HIMB1507:0.0179007591)100/100:0.0018750656,
-(HIMB1513:0.0196954887,HIMB1573:0.0208457841)100/88:0.0048378315)39.5/35:0.0007825449,(((HIMB140:0.0207519481,
-(HIMB1758:0.0001366421,HIMB1611:0.0002025385)100/100:0.0189204500)92.9/82:0.0017767438,(HIMB1577:0.0000010069,
-HIMB1631:0.0000010069)100/100:0.0172580891)71.2/60:0.0011601578,HIMB122:0.0209247152)72.3/32:0.0010367221)100/91:0.0021742263,
-(((HIMB1506:0.0180084954,HIMB1488:0.0138845770)100/100:0.0092145862,HIMB1701:0.0288550375)83.6/90:0.0017391483,
-HIMB1765:0.0242998974)99.7/99:0.0023063614)100/100:0.0045360204,HIMB1593:0.0162610490)100/100:0.0023453705,
-HIMB1491:0.0163187769)26.2/66:0.0021571721,HIMB1685:0.0160545714)100/100:0.0201109324,HIMB1559:0.0000445912);
+(HIMB1636:0.0000000000,((((HIMB1662:0.0118970319,(((((((((HIMB1611:0.0002041950,
+HIMB1758:0.0000454806)100/100:0.0190053597,HIMB140:0.0207728621)93.4/80:0.0017847779,(HIMB1631:0.0000010071,
+HIMB1577:0.0000010071)100/100:0.0170933715)55.6/49:0.0011398196,HIMB122:0.0207795817)91.8/54:0.0012058051,
+(((HIMB1701:0.0288632093,(HIMB1488:0.0138007147,
+HIMB1506:0.0181221759)100/100:0.0092017968)88.4/91:0.0017886426,HIMB1765:0.0239986100)99.9/99:0.0022802003,
+((((HIMB1559:0.0000449924,HIMB1597:0.0000232832)100/100:0.0201886834,
+HIMB1685:0.0160488381)30.4/64:0.0021402168,HIMB1491:0.0163949758)99.8/100:0.0023990863,
+HIMB1593:0.0162260190)100/100:0.0044711633)100/93:0.0021587921)33.7/39:0.0007595650,(HIMB1573:0.0207812742,
+HIMB1513:0.0197513716)100/89:0.0048692726)100/100:0.0018978532,HIMB1507:0.0179176815)97.1/92:0.0011867815,
+((HIMB1770:0.0000223961,HIMB1493:0.0000010071)78.4/97:0.0000222314,
+HIMB1518:0.0000225166)100/100:0.0190052747)100/100:0.0024828410,
+HIMB1723:0.0193562676)100/100:0.0043161000)100/100:0.0129138393,(HIMB1702:0.0000010071,
+HIMB1556:0.0000010071)77.3/96:0.0000224041)76.2/97:0.0000223125,HIMB1526:0.0000010071):0.0000010071,
+HIMB1552:0.0000000000):0.0000000000,HIMB1641:0.0000000000);
 ```
 
 ### Recovery and phylogenetics of Skp Genes
 
-To recover Skp gene sequences, we used the anvi'o interactive interface for pangenome graphs.
+To recover Skp gene sequences, we used a small Python script ([export_skp_gene_aa_seqs.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/export_skp_gene_aa_seqs.py); available to you in your `00_SCRIPTS` directory). Skp is so divergent that the pangenome splits it into twelve gene clusters, which share one synteny position in the pangenome graph (1300). The script reads every gene cluster at this position from the combined `SYNGCs` table, and takes the amino acid sequence of each genome from the gene clusters summary of the pangenome that we generated with {% include PROGRAM name="anvi-summarize" %} earlier. Since we only need genome names to be able to compare the phylogeny of the Skp genes to the phylogenomics of the *Undatipelagibacter* genomes, the deflines are the genome names. Running it in the `henoch_et_al_2026` environment the following way,
 
 ```bash
-anvi-display-pan-graph -p 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH.db -g 01_DATA/UNDATIPELAGIBACTER-GENOMES.db
+# activate the henoch_et_al_2026 environment
+conda deactivate
+conda activate henoch_et_al_2026
+
+python3 00_SCRIPTS/export_skp_gene_aa_seqs.py \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        --species Undatipelagibacter \
+        --gene_clusters_summary 02_RESULTS/Undatipelagibacter/PAN-SUMMARY/Undatipelagibacter_gene_clusters_summary.txt \
+        --synteny_position 1300 \
+        -o 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa
 ```
 
-Once the display showed up, we zoomed into the Skp region:
+generated `02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa` with the following terminal output:
 
-
-{% include IMAGE path="images/skp_gene_region.png" width="40" caption="The Skp region" %}
-
-Pressing `Alt` on the keyboard, we selected all Skp genes in a bin:
-
-{% include IMAGE path="images/skp_gene_region_selection.png" width="40" caption="The Skp region selected into a bin" %}
-
-From the bins panel, we clicked on the 'Nodes' column of the Skp bin, and downloaded the FASTA file using the relevant section in the dialog window:
-
-{% include IMAGE path="images/skp_gene_region_download.png" width="70" caption="Downloading the amino acid sequnces for all Skp genes" %}
-
-We moved the downloaded file `UNDATIPELAGIBACTER_Bin_1_GENES_AA.fa` to a better location:
-
-```
-mv ~/Downloads/UNDATIPELAGIBACTER_Bin_1_GENES_AA.fa \
-   01_DATA/UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa
+```no-copy
+Synteny position 1300: 12 gene clusters (GC_00001473, GC_00001565, GC_00001767, GC_00001956, GC_00002031, GC_00002096, GC_00002140, GC_00002436, GC_00003046, GC_00003063, GC_00003530, GC_00003553)
+Sequences of 29 of the 29 genomes of the pangenome written to 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa
 ```
 
-Since the deflines of sequences include gene caller ids, and we only need genome names to be able to compare the phylogeny of the Skp genes to the phylogenomics of the *Undatipelagibacter* genomes, we fixed the deflines using the following `awk` one-liner:
-
-```bash
-awk '/^>/{sub(/_[0-9]+$/, "")}1' 01_DATA/UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa > tmp \
-    && mv tmp 01_DATA/UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa
-```
+You can also see these twelve gene clusters as the Skp region in the interactive interface for pangenome graphs, where you can select them and download their sequences as well.
 
 We created a directory to store Skp phylogeny-related output files:
 
 ```bash
-mkdir 02_RESULTS/SKP-PHYLOGENETICS
+# activate the anvio-dev environment
+conda deactivate
+conda activate anvio-dev
+
+mkdir -p 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS
 ```
 
 We then aligned these sequences using `muscle`,
 
 ```bash
-muscle -in 01_DATA/UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa \
-       -out 02_RESULTS/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA_RAW.fa
+muscle -align 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa \
+       -output 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA_RAW.fa
 ```
 
 Trimmed excessive gaps,
 
 ```bash
-trimal -in 02_RESULTS/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA_RAW.fa \
-       -out 02_RESULTS/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa \
+trimal -in 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA_RAW.fa \
+       -out 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa \
        -gt 0.50
 ```
 
 Ran IQTREE the same way before:
 
 {:.warning}
-The same story here, but for the Skp tree. If you have read the previous warning, you can move on. Otherwise, here is the full story: while working on our manuscript, we re-ran the reproducible workflow you are reading many many times. And it became clear to us that in some cases the phylogenetic analysis of the Skp genes will yiled ever slightly different trees. Slight changes in the initial genome trees will give you slightly different numbers after thousands of permutations in downstream analyses on this page, especially Skp co-selection tests below. These chances don't change anything in our conclusions or results, but if you want to have *byte-perfect* reproduction of our findings, please skip to the [next section](#testing-the-phylogenetic-congruence-between-skp-genes-and-undatipelagibacter-genomes) without running the IQ-TREE analysis below. You already have the gene tree that gave us the outputs you have on this page and in our manuscript in your git clone. If you continue with the IQ-TREE analysis here, it is fine too. The following commands will simply overwrite the tree file you already have, and the rest will use your copy rather than the original file.
+The same story here, but for the Skp tree. If you have read the previous warning, you can move on. Otherwise, here is the full story: while working on our manuscript, we re-ran the reproducible workflow you are reading many many times. And it became clear to us that in some cases the phylogenetic analysis of the Skp genes will yiled ever slightly different trees. Slight changes in the initial genome trees will give you slightly different numbers after thousands of permutations in downstream analyses on this page, especially Skp co-selection tests below. These chances don't change anything in our conclusions or results. The tree we show at the end of this section is the one that gave us the outputs you have on this page and in our manuscript. Your clone of our repository already contains this tree, so you can skip the IQ-TREE command and the renaming below to keep it; if you run them, your own tree replaces it.
 
 ```
-iqtree -s 02_RESULTS/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa \
+iqtree -s 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa \
        -m LG+F+R10 \
        -T 10 \
        -ntmax 25 \
@@ -875,23 +959,25 @@ iqtree -s 02_RESULTS/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa \
 And finally renamed the resulting tree file to a more meaningful name, `UNDATIPELAGIBACTER_SKP_GENES_AA.newick`,
 
 ```
-mv 02_RESULTS/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa.treefile \
-   02_RESULTS/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.newick
+mv 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa.treefile \
+   02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.newick
 ```
 
 The contents of which looked like this:
 
 ```
-(HIMB1701:1.1326036100,(((((((HIMB1593:0.8440687974,((HIMB1559:0.0000009947,HIMB1597:0.0000009947)99.9/100:0.5075530029,
-HIMB1685:0.4322609089)89.5/91:0.1793674488)74/61:0.0604480327,HIMB1491:0.7283119215)72.9/64:0.0809153224,
-HIMB1765:0.6819726624)99.6/100:0.5708229496,(HIMB1577:0.0000009947,HIMB1631:0.0000009947)100/100:0.6940641477)
-84.7/65:0.1220357814,(HIMB1723:1.1427802668,((((((HIMB1526:0.0000000000,HIMB1636:0.0000000000):0.0000000000,
-HIMB1556:0.0000000000):0.0000000000,HIMB1641:0.0000000000):0.0000000000,HIMB1702:0.0000000000):0.0000009947,
-HIMB1552:0.0000009947)92.4/99:0.1120543874,HIMB1662:0.0669078561)99.3/100:0.7530830943)88.5/75:0.2934209924)
-1.5/31:0.0500581324,HIMB1507:1.1411752748)74.3/51:0.0772569627,((HIMB1573:1.1078217239,((HIMB1493:0.0000000000,
-HIMB1770:0.0000000000):0.0000009947,HIMB1518:0.0000009947)100/100:1.0263878720)1.7/26:0.1530953996,(HIMB1488:0.3343931678,
-HIMB1506:0.4578569414)99.9/100:0.6944285056)78.4/30:0.1517070031)64.5/27:0.0990607948,((HIMB1611:0.0000009947,
-HIMB1758:0.0000009947)100/100:1.1246136160,(HIMB140:0.5375660781,HIMB1513:0.3438026003)96.4/97:0.3479016466)31.6/42:0.0626461251);
+(HIMB1611:0.0000009999,HIMB1758:0.0000009999,((HIMB1701:1.2619068191,(((HIMB1488:0.3684843613,
+HIMB1506:0.5104581566)99.8/100:0.7692153756,(HIMB1573:1.2062199200,((HIMB1493:0.0000000000,
+HIMB1770:0.0000000000):0.0000009999,
+HIMB1518:0.0000009999)100/100:1.0766187870)21/58:0.1732654759)83.8/28:0.1782225825,(((HIMB1723:1.2338594011,
+((((((HIMB1526:0.0000000000,HIMB1702:0.0000000000):0.0000000000,HIMB1641:0.0000000000):0.0000000000,
+HIMB1556:0.0000000000):0.0000000000,HIMB1636:0.0000000000):0.0000009999,
+HIMB1552:0.0000009999)95.7/100:0.1224369287,HIMB1662:0.0624588805)99.8/100:0.8478127644)84/70:0.2848387812,
+(HIMB1577:0.0000009999,HIMB1631:0.0000009999)99.9/100:0.7753206115)80.5/44:0.1104650033,
+(HIMB1507:1.2333064913,(HIMB122:1.4655400346,(HIMB1765:0.6809665475,((HIMB1491:0.7111908639,
+HIMB1593:0.8625826671)82.6/86:0.1460514329,((HIMB1559:0.0000009999,HIMB1597:0.0000009999)100/100:0.5759415060,
+HIMB1685:0.4357596406)77.5/88:0.1665260879)83.6/85:0.2338848816)93.2/97:0.3660286827)79.8/66:0.2654700355)79.5/32:0.1309950984)78.5/20:0.1114828022)63.7/27:0.1041435336)22/27:0.0788559791,
+(HIMB1513:0.3603175719,HIMB140:0.6516970372)97.2/97:0.4668011354)100/100:1.2413225480);
 ```
 
 ### Testing the phylogenetic congruence between Skp genes and Undatipelagibacter genomes
@@ -902,47 +988,39 @@ Using the data generated in the previous two steps, we implemented a Phython scr
 
 * Do per-branch Skp substitutions scale with genome-wide divergence?
 
-Both questions are answered by running the script the following way,
+Both questions are answered by running the script in the `henoch_et_al_2026` environment the following way,
 
 ```bash
-python 00_SCRIPTS/skp_genome_phylogenetic_congruence.py
+# activate the henoch_et_al_2026 environment
+conda deactivate
+conda activate henoch_et_al_2026
+
+python3 00_SCRIPTS/skp_genome_phylogenetic_congruence.py \
+        --genome_tree 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick \
+        --skp_tree 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.newick \
+        --skp_alignment 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa \
+        -d 02_RESULTS/Undatipelagibacter \
+        -pw 6.27 \
+        -ph 6.27 \
+        --font "Helvetica Neue"
 ```
 
 will produces the terminal output below with statistics,
 
 
 ```no-copy
-SKP vs GENOME PHYLOGENETIC CONGRUENCE
-===============================================
-Genome tree ..................................: 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick
-Skp gene tree ................................: 02_RESULTS/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.newick
-Skp alignment ................................: 02_RESULTS/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa
-Genomes in analysis ..........................: 29
-
-Genome-wide vs Skp patristic distances
-===============================================
-Pearson r ....................................: 0.804
-Spearman r ...................................: 0.419
-Mantel p (49,999 permutations) ...............: 0.0000
-
-Per-branch Skp substitutions vs genome branch length
-===============================================
-Spearman r ...................................: 0.928
-Pearson r ....................................: 0.870
-
-FIGURES
-===============================================
-PDF ..........................................: 02_RESULTS/skp_genome_phylogenetic_congruence.pdf
-PNG ..........................................: 02_RESULTS/skp_genome_phylogenetic_congruence.png
+29 genomes, Skp alignment of 168 columns
+Genome-wide vs Skp patristic distances (406 genome pairs): Pearson r = 0.809, Spearman r = 0.422, Mantel p < 0.0001 (49,999 permutations)
+Per-branch Skp substitutions vs genome-wide branch length (52 branches): Spearman r = 0.893, Pearson r = 0.830
 ```
 
 and generate the following output figure:
 
 {% include IMAGE path="images/skp_genome_phylogenetic_congruence.png" width="70" caption="Skp divergence versus the genome phylogeny. The top row addresses whether genome-wide and Skp pairwise distances agree, and the bottom row addresses whether per-branch Skp substitutions scale with genome-wide divergence. (a) Pairwise patristic distance on the genome tree versus on the Skp gene tree, with a least-squares guide line. (b) Mantel permutation test. (c) Tanglegram of the genome tree (left) and the Skp gene tree (right). (d) Skp amino-acid substitutions inferred on each branch of the genome tree by Fitch parsimony, versus that branch's genome-wide length (substitutions/site). (e) The genome tree with each branch colored by its inferred number of Skp substitutions (Supplementary Figure 8 in the manuscript)." %}
 
-Overall, this result shows that Skp divergence tracks genome ancestry to a large degree, and even though Skp is quite variable across the *Undatipelagibacter* (down to 25% amino-acid identity), it does accumulate substitutions on each lineage in proportion to that lineage's genome-wide divergence given the phylogenomic tree for *Undatipelagibacter* genomes (Spearman r = 0.90), and its pairwise divergences correlate significantly with genome-wide distances (Mantel *p* = 1e-4).
+Overall, this result shows that Skp divergence tracks genome ancestry to a large degree, and even though Skp is quite variable across the *Undatipelagibacter* (down to 25% amino-acid identity), it does accumulate substitutions on each lineage in proportion to that lineage's genome-wide divergence given the phylogenomic tree for *Undatipelagibacter* genomes (Spearman r = 0.89), and its pairwise divergences correlate significantly with genome-wide distances (Mantel *p* < 1e-4).
 
-Both tests support vertical signal in Skp, and the stronger, metric-robust evidence is per-branch: the number of Skp substitutions mapped onto each genome-tree branch scales tightly with the genome-wide divergence within the branch (Spearman r = 0.90, Pearson r = 0.87, highly concordant results that indicate this is not an artifact of a few long branches). The pairwise distance test between the two trees corroborates this with a significant but moderate monotonic correlation (Spearman ρ = 0.42, Mantel p = 1e-4; Pearson r = 0.80). The gap between the two distance metrics reflects the clade's structure: genome-wide distances are strongly bimodal (as we have a tight cluster of near-identical genomes plus a band of divergent pairs (see Panel e)), so both trees agree confidently on deep splits while concording only weakly on the fine ordering among the divergent majority. But the vertical signal for Skp appears to be real and strongest at deeper divergences, rather than a uniform tight tracking of every pairwise relationship.
+Both tests support vertical signal in Skp, and the stronger, metric-robust evidence is per-branch: the number of Skp substitutions mapped onto each genome-tree branch scales tightly with the genome-wide divergence within the branch (Spearman r = 0.89, Pearson r = 0.83, highly concordant results that indicate this is not an artifact of a few long branches). The pairwise distance test between the two trees corroborates this with a significant but moderate monotonic correlation (Spearman ρ = 0.42, Mantel p < 1e-4; Pearson r = 0.81). The gap between the two distance metrics reflects the clade's structure: genome-wide distances are strongly bimodal (as we have a tight cluster of near-identical genomes plus a band of divergent pairs (see Panel e)), so both trees agree confidently on deep splits while concording only weakly on the fine ordering among the divergent majority. But the vertical signal for Skp appears to be real and strongest at deeper divergences, rather than a uniform tight tracking of every pairwise relationship.
 
 More eloquent and likely more up-to-date description of what this shows is in the manuscript.
 
@@ -950,25 +1028,33 @@ More eloquent and likely more up-to-date description of what this shows is in th
 
 The purpose of this analysis was to shed light on whether the volcano-shaped divergence pattern in the envelope biogenesis operon (that contained the Skp gene) was a result of staggered recombination, or by gradual in-place divergence.
 
-For this, we needed to export a slighlty larger genomic context that exceeded the envelope biogenesis operon itself. Thus, we exported the genomic loci between the TrpD gene (SynGC `GC_00000545_1`; graph order 1392) to DnaE (SynGC `GC_00001037_1`; graph order 1409) using the anvi'o program {% include PROGRAM name="anvi-export-pan-subgraph" %} first to get a {% include ARTIFACT name="contigs-db" %} file that contains the sequence between these two nodes from each genome. Running this script this way,
+For this, we needed to export a slighlty larger genomic context that exceeded the envelope biogenesis operon itself. Thus, we exported the genomic loci between the TrpD gene (SynGC `GC_00000545_1`; graph order 1291) to DnaE (SynGC `GC_00001037_1`; graph order 1308) using the anvi'o program {% include PROGRAM name="anvi-export-pan-subgraph" %} first to get a {% include ARTIFACT name="contigs-db" %} file that contains the sequence between these two nodes from each genome. Running this script this way,
 
 
 ```
-anvi-export-pan-subgraph -p 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH.db \
-                         -e 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs.txt \
+# activate the anvio-dev environment
+conda deactivate
+conda activate anvio-dev
+
+anvi-export-pan-subgraph -p 01_DATA/Undatipelagibacter/06_PANGRAPH/Undatipelagibacter-PAN-GRAPH.db \
+                         -e 01_DATA/Undatipelagibacter/external-genomes.txt \
                          --graph-nodes GC_00000545_1,GC_00001037_1 \
-                         -o 02_RESULTS/UNDATIPELAGIBACTER-SKP-EXTENDED-LOCI
+                         -o 02_RESULTS/Undatipelagibacter/SKP-EXTENDED-LOCI
 ```
 
 will generate the following terminal output,
 
 ```no-copy
-Pan Graph DB ................................................: Initialized: 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH.db (v. 21)
-Pangenome graph database .....................: UNDATIPELAGIBACTER
-Pan graph database ...........................: 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH.db
+WARNING
+===============================================
+The pan database is being initialized without a genomes storage.
+
+Pan Graph DB ................................................: Initialized: 01_DATA/Undatipelagibacter/06_PANGRAPH/Undatipelagibacter-PAN-GRAPH.db (v. 21)
+Pangenome graph database .....................: Undatipelagibacter
+Pan graph database ...........................: 01_DATA/Undatipelagibacter/06_PANGRAPH/Undatipelagibacter-PAN-GRAPH.db
 Nodes to export ..............................: GC_00000545_1, GC_00001037_1
 Gene caller ids ..............................: Kept as they are to match the source contigs databases
-Loci .........................................:
+Loci .........................................: 
     - 746 to 763 (17 genes) for HIMB122
     - 747 to 764 (17 genes) for HIMB140
     - 775 to 792 (17 genes) for HIMB1488
@@ -999,19 +1085,19 @@ Loci .........................................:
     - 715 to 732 (17 genes) for HIMB1765
     - 730 to 747 (17 genes) for HIMB1770
 
-✓ export_pan_subgraph.py took 0:00:07.875367
+✓ export_pan_subgraph.py took 0:07:32.539213
 ```
 
-and a bunch of ouptput files files (i.e., {% include ARTIFACT name="contigs-db" text="contigs-dbs" %} and FASTA files for each locus) under the directory `02_RESULTS/UNDATIPELAGIBACTER-SKP-EXTENDED-LOCI`.
+and a bunch of ouptput files files (i.e., {% include ARTIFACT name="contigs-db" text="contigs-dbs" %} and FASTA files for each locus) under the directory `02_RESULTS/Undatipelagibacter/SKP-EXTENDED-LOCI`.
 
 Then, we used the program {% include PROGRAM name="anvi-get-sequences-for-gene-calls" %} the following way,
 
 ```bash
-for contigs_db in 02_RESULTS/UNDATIPELAGIBACTER-SKP-EXTENDED-LOCI/*db
+for contigs_db in 02_RESULTS/Undatipelagibacter/SKP-EXTENDED-LOCI/*db
 do
     name=$(basename $contigs_db .db)
-    anvi-get-sequences-for-gene-calls -c 02_RESULTS/UNDATIPELAGIBACTER-SKP-EXTENDED-LOCI/$name.db \
-                                      -o 02_RESULTS/UNDATIPELAGIBACTER-SKP-EXTENDED-LOCI/$name-locus-genes.fa \
+    anvi-get-sequences-for-gene-calls -c 02_RESULTS/Undatipelagibacter/SKP-EXTENDED-LOCI/$name.db \
+                                      -o 02_RESULTS/Undatipelagibacter/SKP-EXTENDED-LOCI/$name-locus-genes.fa \
                                       --defline '{contigs_db_project_name}_{gene_caller_id}'
 done
 ```
@@ -1021,157 +1107,144 @@ Which exported individual gene sequences from the {% include ARTIFACT name="cont
 Here, we generated a simpler representation of the genes in the loci we exported above in the context of the graph to make it easier to develop scripts that can track the order of indivdiual genes and their annotations for visualization purposes. Running it the following way,
 
 ```bash
-python 00_SCRIPTS/skp_operon_export_locus_map.py
+# activate the henoch_et_al_2026 environment
+conda deactivate
+conda activate henoch_et_al_2026
+
+python3 00_SCRIPTS/skp_operon_export_locus_map.py \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        --species Undatipelagibacter \
+        --anchor_left GC_00000545_1 \
+        --anchor_right GC_00001037_1 \
+        -d 02_RESULTS/Undatipelagibacter
 ```
 
 generated this terminal output,
 
 ```no-copy
-EXPORTING THE SKP OPERON LOCUS MAP
-===============================================
-Source table .................................: 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH-SUMMARY/SYNGCs.txt
-Anchor nodes .................................: GC_00000545_1 .. GC_00001037_1
-Synteny coordinate range .....................: 1392 .. 1409
-Synteny positions in locus ...................: 18
-Synteny gene clusters (rows) .................: 31
-Variable positions ...........................: 1401 (Skp), 1404 (CdsA)
-
-OUTPUT
-===============================================
-Locus map ....................................: 01_DATA/SKP_LOCUS_MAP.txt
-
-* Wrote 31 rows across 18 synteny positions to the locus map. This is the file
-  skp_operon_recombination.py will read as SKP_LOCUS_MAP.
+Anchor nodes: GC_00000545_1 .. GC_00001037_1
+Synteny positions: 1291 .. 1308 (18 positions, 31 SynGCs)
+Variable positions: 1300 (Skp), 1303 (CdsA)
+Wrote 02_RESULTS/Undatipelagibacter/SKP_LOCUS_MAP.txt
 ```
 
 and the content of this file looked like this:
 
-|**`synteny_position`**|**`syngc_node`**|**`gene_cluster_id`**|**`region_type`**|**`num_genomes`**|**`gene`**|
-|:--|:--|:--|:--|:--|:--|
-|1392|GC_00000545_1|GC_00000545|backbone|29|TrpD|
-|1393|GC_00001094_1|GC_00001094|backbone|29|TrpC|
-|1394|GC_00000509_1|GC_00000509|backbone|29|LexA|
-|1395|GC_00000679_1|GC_00000679|backbone|29|GlnS|
-|1396|GC_00000577_1|GC_00000577|backbone|29|LpxB|
-|1397|GC_00000598_1|GC_00000598|backbone|29|LpxI|
-|1398|GC_00001138_1|GC_00001138|backbone|29|LpxA|
-|1399|GC_00000668_1|GC_00000668|backbone|29|LpxD|
-|1400|GC_00001015_1|GC_00001015|backbone|29|FabA|
-|1401|GC_00001473_1|GC_00001473|variable|7|Skp|
-|1401|GC_00001565_1|GC_00001565|variable|6|Skp|
-|1401|GC_00001767_1|GC_00001767|variable|3|Skp|
-|1401|GC_00001956_1|GC_00001956|variable|2|Skp|
-|1401|GC_00002031_1|GC_00002031|variable|2|Skp|
-|1401|GC_00002096_1|GC_00002096|variable|2|Skp|
-|1401|GC_00002140_1|GC_00002140|variable|2|Skp|
-|1401|GC_00002436_1|GC_00002436|variable|1|Skp|
-|1401|GC_00003046_1|GC_00003046|variable|1|Skp|
-|1401|GC_00003063_1|GC_00003063|variable|1|Skp|
-|1401|GC_00003530_1|GC_00003530|variable|1|Skp|
-|1401|GC_00003553_1|GC_00003553|variable|1|Skp|
-|1402|GC_00000909_1|GC_00000909|backbone|29|BamA|
-|1403|GC_00000933_1|GC_00000933|backbone|29|Dxr|
-|1404|GC_00001286_1|GC_00001286|variable|25|CdsA|
-|1404|GC_00001760_1|GC_00001760|variable|3|CdsA|
-|1404|GC_00003583_1|GC_00003583|variable|1|CdsA|
-|1405|GC_00000734_1|GC_00000734|backbone|29|UppS|
-|1406|GC_00001005_1|GC_00001005|backbone|29|Frr|
-|1407|GC_00000888_1|GC_00000888|backbone|29|Tsf|
-|1408|GC_00000746_1|GC_00000746|backbone|29|RpsB|
-|1409|GC_00001037_1|GC_00001037|backbone|29|DnaE|
+|**synteny_position**|**syngc_node**|**gene_cluster_id**|**region_type**|**num_genomes**|**gene**|
+|--:|:--|:--|:--|--:|:--|
+|1291|GC_00000545_1|GC_00000545|backbone|29|TrpD|
+|1292|GC_00001094_1|GC_00001094|backbone|29|TrpC|
+|1293|GC_00000509_1|GC_00000509|backbone|29|LexA|
+|1294|GC_00000679_1|GC_00000679|backbone|29|GlnS|
+|1295|GC_00000577_1|GC_00000577|backbone|29|LpxB|
+|1296|GC_00000598_1|GC_00000598|backbone|29|LpxI|
+|1297|GC_00001138_1|GC_00001138|backbone|29|LpxA|
+|1298|GC_00000668_1|GC_00000668|backbone|29|LpxD|
+|1299|GC_00001015_1|GC_00001015|backbone|29|FabA|
+|1300|GC_00001473_1|GC_00001473|variable|7|Skp|
+|1300|GC_00001565_1|GC_00001565|variable|6|Skp|
+|1300|GC_00001767_1|GC_00001767|variable|3|Skp|
+|1300|GC_00001956_1|GC_00001956|variable|2|Skp|
+|1300|GC_00002031_1|GC_00002031|variable|2|Skp|
+|1300|GC_00002096_1|GC_00002096|variable|2|Skp|
+|1300|GC_00002140_1|GC_00002140|variable|2|Skp|
+|1300|GC_00002436_1|GC_00002436|variable|1|Skp|
+|1300|GC_00003046_1|GC_00003046|variable|1|Skp|
+|1300|GC_00003063_1|GC_00003063|variable|1|Skp|
+|1300|GC_00003530_1|GC_00003530|variable|1|Skp|
+|1300|GC_00003553_1|GC_00003553|variable|1|Skp|
+|1301|GC_00000909_1|GC_00000909|backbone|29|BamA|
+|1302|GC_00000933_1|GC_00000933|backbone|29|Dxr|
+|1303|GC_00001286_1|GC_00001286|variable|25|CdsA|
+|1303|GC_00001760_1|GC_00001760|variable|3|CdsA|
+|1303|GC_00003583_1|GC_00003583|variable|1|CdsA|
+|1304|GC_00000734_1|GC_00000734|backbone|29|UppS|
+|1305|GC_00001005_1|GC_00001005|backbone|29|Frr|
+|1306|GC_00000888_1|GC_00000888|backbone|29|Tsf|
+|1307|GC_00000746_1|GC_00000746|backbone|29|RpsB|
+|1308|GC_00001037_1|GC_00001037|backbone|29|DnaE|
 
 ---
 
 Then, we went all the way back to our original goal here, and implemented a Python script ([skp_operon_recombination.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/skp_operon_recombination.py); available to you in your `00_SCRIPTS` directory), that codon-aligns every gene across the locus exporded above and computes (1) position by position the mean and full per-pair distribution of amino-acid identity (and its bimodality), (2) synonymous versus nonsynonymous divergence, and (3) the identity of each consensus alleles to the codon identity in each genome to test whether the volcano-shaped divergence pattern reflects 'a population-wide mixture of alleles consistent with staggered recombination' or forms 'a uniform gradual divergence' pattern.
 
-Running the script the following way,
+Running the script the following way (where `--operon_start_x`, `--operon_end_x` and `--skp_x` are the synteny positions of LpxB and UppS, the first and the last gene of the operon, and of Skp in the locus map above),
 
 ```bash
-python 00_SCRIPTS/skp_operon_recombination.py
+python3 00_SCRIPTS/skp_operon_recombination.py \
+        --locus_dir 02_RESULTS/Undatipelagibacter/SKP-EXTENDED-LOCI \
+        --locus_map 02_RESULTS/Undatipelagibacter/SKP_LOCUS_MAP.txt \
+        --genome_tree 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick \
+        --operon_start_x 1295 \
+        --operon_end_x 1304 \
+        --skp_x 1300 \
+        -d 02_RESULTS/Undatipelagibacter \
+        -pw 6.27 \
+        -ph 9.40 \
+        --font "Helvetica Neue"
 ```
 
 will generate the following output in the terminal,
 
 ```no-copy
-IS THE SKP OPERON VALLEY RECOMBINATION OR GRADUAL DIVERGENCE?
-===============================================
-Locus directory ..............................: 02_RESULTS/UNDATIPELAGIBACTER-SKP-EXTENDED-LOCI
-Genome tree ..................................: 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick
-Genomes in analysis ..........................: 29
-Synteny positions in locus ...................: 18
-Operon (LpxB..UppS) ..........................: LpxB, LpxI, LpxA, LpxD, FabA, Skp, BamA, Dxr, CdsA, UppS
+29 genomes, 18 synteny positions in the locus
+Operon (1295..1304): LpxB, LpxI, LpxA, LpxD, FabA, Skp, BamA, Dxr, CdsA, UppS; Skp at 1300
 
-WHAT THE LOCUS LOOKS LIKE
-===============================================
-Mean AAI, flank genes ........................: 97.0%
-Mean AAI, operon genes .......................: 71.5%
-Mean AAI, Skp ................................: 39.7%
+Mean AAI: flank genes 97.0%, operon genes 71.5%, Skp 39.7%
+Genes with bimodal pairwise identity: LpxB, LpxI, LpxA, Skp, BamA, Dxr, CdsA, UppS
+Mean pS (synonymous), flanks vs Skp: 0.245 vs 0.515
+Mean pN (non-synonymous), flanks vs Skp: 0.015 vs 0.363
+Mean dN/dS (where estimable), flanks vs Skp: 0.059 vs 0.561
+Mean identity to consensus, flanks vs Skp: 98.1% vs 54.6%
 
-DISCRIMINATING SIGNATURES (recombination vs. gradual divergence)
-===============================================
-Genes with bimodal pairwise identity .........: LpxB, LpxI, LpxA, Skp, BamA, Dxr, CdsA, UppS
-Mean pS (synonymous), flanks vs Skp ..........: 0.245 vs 0.515
-Mean pN (non-synonymous), flanks vs Skp ......: 0.015 vs 0.363
-Mean dN/dS (where estimable), flanks vs Skp ..: 0.059 vs 0.561
-Mean identity to consensus, flanks vs Skp ....: 98.1% vs 54.6%
+gene        region   AAI%    pN      pS     dN/dS    bimodality
+TrpD        flank    97.1  0.013  0.140   0.089   0.498
+TrpC        flank    98.0  0.009  0.118   0.093   0.408
+LexA        flank    99.1  0.004  0.170   0.026   0.317
+GlnS        flank    96.5  0.016  0.172   0.087   0.357
+LpxB        OPERON   90.5  0.049  0.278   0.113   0.907
+LpxI        OPERON   88.4  0.061  0.284   0.132   0.926
+LpxA        OPERON   87.9  0.066  0.375   0.104   0.869
+LpxD        OPERON   80.9  0.110  0.435   0.169   0.342
+FabA        OPERON   88.2  0.079  0.562   0.076   0.377
+Skp         OPERON   39.7  0.363  0.515   0.561   0.896
+BamA        OPERON   59.4  0.254  0.592   0.246   0.902
+Dxr         OPERON   58.7  0.253  0.557   0.285   0.898
+CdsA        OPERON   51.0  0.307  0.549   0.387   0.721
+UppS        OPERON   70.7  0.179  0.552   0.194   0.808
+Frr         flank    95.0  0.031  0.493   0.038   0.371
+Tsf         flank    96.1  0.020  0.339   0.045   0.322
+RpsB        flank    97.2  0.016  0.335   0.035   0.251
+DnaE        flank    97.2  0.013  0.193   0.060   0.493
 
-PER-GENE PROFILE (AAI, pN, pS, dN/dS, bimodality)
-===============================================
+Observations:
 
-* gene region AAI% pN pS dN/dS bimodality
+(a) Averaged profile. Mean pairwise amino-acid identity (AAI) is 97% across the flank genes, 72%
+over the operon and 40% at Skp; the gene with the lowest mean AAI is Skp (40%). On its own this
+averaged profile cannot tell staggered recombination from gradual in-place divergence; panels (b) to
+(e) look below the average.
 
-* TrpD flank 97.1 0.013 0.140 0.089 0.498
-* TrpC flank 98.0 0.009 0.118 0.093 0.408
-* LexA flank 99.1 0.004 0.170 0.026 0.317
-* GlnS flank 96.5 0.016 0.172 0.087 0.357
-* LpxB OPERON 90.5 0.049 0.278 0.113 0.907
-* LpxI OPERON 88.4 0.061 0.284 0.132 0.926
-* LpxA OPERON 87.9 0.066 0.375 0.104 0.869
-* LpxD OPERON 80.9 0.110 0.435 0.169 0.342
-* FabA OPERON 88.2 0.079 0.562 0.076 0.377
-* Skp OPERON 39.7 0.363 0.515 0.561 0.896
-* BamA OPERON 59.4 0.254 0.592 0.246 0.902
-* Dxr OPERON 58.7 0.253 0.557 0.285 0.898
-* CdsA OPERON 51.0 0.307 0.549 0.387 0.721
-* UppS OPERON 70.7 0.179 0.552 0.194 0.808
-* Frr flank 95.0 0.031 0.493 0.038 0.371
-* Tsf flank 96.1 0.020 0.339 0.045 0.322
-* RpsB flank 97.2 0.016 0.335 0.035 0.251
-* DnaE flank 97.2 0.013 0.193 0.060 0.493
+(b) Per-pair profiles. At Skp the genome pairs range from 25% to 100% identity, with a pair-to-pair
+spread (standard deviation) of 16.0%, 14.4 times the mean spread of the flank genes (1.1%). Gradual
+in-place divergence predicts uniformly intermediate pairs, with a spread as small as at the flanks;
+staggered recombination predicts very different pairs, with a much larger spread.
 
-FIGURES
-===============================================
-PDF ..........................................: 02_RESULTS/skp_operon_recombination.pdf
-PNG ..........................................: 02_RESULTS/skp_operon_recombination.png
+(c) Per-gene bimodality. 8 of the 18 locus genes have a bimodal pairwise-identity distribution
+(Sarle's coefficient above 0.56): 8 of the 10 operon genes and 0 of the 8 flank genes (LpxB, LpxI,
+LpxA, Skp, BamA, Dxr, CdsA, UppS). Skp's coefficient is 0.90, so its distribution is bimodal.
+Bimodality (pairs splitting into a high-identity 'native' group and a low-identity 'imported' group
+rather than forming one intermediate cluster) is the split expected under recombination.
 
-OBSERVATIONS TO REMEMBER
-===============================================
-* (a) The volcano. Mean pairwise amino-acid identity (AAI) forms a smooth valley,
-  from 97% across the flanks to 40% at Skp (operon mean 72%). On its own this
-  averaged profile cannot tell staggered recombination from gradual in-place
-  divergence; panels (b) to (e) look below the average.
+(d) Synonymous vs non-synonymous. From the flanks to Skp, pN goes from 0.015 to 0.363 (23.9 times)
+and pS from 0.245 to 0.515 (2.1 times); dN/dS is 0.06 at the flanks and 0.56 at Skp. Both rise into
+the valley (more than 2 times the flank mean), consistent with a divergent DNA tract imported
+wholesale (recombination).
 
-* (b) Per-pair profiles. At Skp the individual genome pairs span a wide range of
-  identities (25% to 100%; pair-to-pair spread 16% vs 1% across the flanks), so
-  the smooth average is assembled from very different pairs rather than from
-  uniformly intermediate ones.
-
-* (c) Per-gene bimodality. Among the locus genes, genes LpxB, LpxI, LpxA, Skp,
-  BamA, Dxr, CdsA, UppS show a bimodal pairwise-identity distribution (Sarle's
-  coefficient above 0.56), with Skp at 0.90. Bimodality (pairs splitting into a
-  high-identity 'native' group and a low-identity 'imported' group rather than
-  forming one intermediate cluster) is the split expected under recombination.
-
-* (d) Synonymous vs non-synonymous. Into the valley pN rises from 0.015 at the
-  flanks to 0.363 at Skp, while pS goes from 0.245 to 0.515 (dN/dS at Skp 0.56).
-  pS rises into the valley alongside pN, consistent with a divergent DNA tract
-  imported wholesale.
-
-* (e) Per-genome mosaic. Identity to the per-gene consensus falls from 98% at the
-  flanks to 55% at Skp, and at the operon center it varies widely from genome to
-  genome (spread 10%). Whether those divergent alleles form contiguous, genome-
-  specific blocks with staggered boundaries (the signature of a recombination
-  mosaic) is read from the heatmap.
+(e) Per-genome mosaic. Mean identity to the per-gene consensus is 55% at Skp, lower than at the
+flanks (98%), and its genome-to-genome spread (standard deviation) is 9.6% at Skp, 13.4 times the
+mean spread of the flank genes (0.7%). Whether the divergent alleles form contiguous, genome-
+specific blocks with staggered boundaries (the signature of a recombination mosaic) is read from the
+heatmap.
 ```
 
 and create the following figure that describe the analysis results here:
@@ -1182,208 +1255,184 @@ and create the following figure that describe the analysis results here:
 
 We implemented a Python script ([skp_operon_recombination_breakpoints.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/skp_operon_recombination_breakpoints.py); also available to you in your `00_SCRIPTS` directory) to perform position-aware recombination tests to quantify whether or not homologous recombination has shaped the locus. The script generates uses a sliding-window DNA identity profile across alignments, generates a [four-gamete](https://en.wikipedia.org/wiki/Four-gamete_test) incompatibility landscape, calculates a pairwise [homoplasy index (PHI, Φ<sub>w</sub>)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1456386/) permutation test, and performs an incompatibility-versus-distance analysis.
 
-Running the script the following way (which will take a few minutes),
+Running the script the following way (which will take a few minutes, since it aligns the 29 loci with FAMSA and saves the whole-locus alignment as `SKP_LOCUS_ALIGNED.fa`, which the co-import control below reuses),
 
 
 ```bash
-python 00_SCRIPTS/skp_operon_recombination_breakpoints.py
+python3 00_SCRIPTS/skp_operon_recombination_breakpoints.py \
+        --locus_dir 02_RESULTS/Undatipelagibacter/SKP-EXTENDED-LOCI \
+        --locus_map 02_RESULTS/Undatipelagibacter/SKP_LOCUS_MAP.txt \
+        --operon_start_x 1295 \
+        --operon_end_x 1304 \
+        --skp_x 1300 \
+        -d 02_RESULTS/Undatipelagibacter \
+        -pw 6.27 \
+        -ph 6.27 \
+        --font "Helvetica Neue"
 ```
 
 will generate the following terminal output,
 
 ```no-copy
-FORMAL RECOMBINATION TESTS ACROSS THE SKP OPERON
-===============================================
-Whole-locus alignment ........................: reusing cache: 02_RESULTS/UNDATIPELAGIBACTER_SKP_LOCUS_ALIGNED.fa
-Locus directory ..............................: 02_RESULTS/UNDATIPELAGIBACTER-SKP-EXTENDED-LOCI
-Genomes in analysis ..........................: 29
-Whole-locus alignment length .................: 19,304 columns
-Informative biallelic sites ..................: 3,169
+Aligning the 29 loci with FAMSA (a few minutes) ...
+29 genomes, whole-locus alignment of 19,304 columns, 3,169 informative biallelic sites
 
-RECOMBINATION SIGNAL
-===============================================
-Mean incompatibility (4-gamete), all sites ...: 0.358
-Operon informative sites .....................: 2091 (3943..13516 aln cols)
-Flank informative sites ......................: 1078
-PHI (whole locus), observed vs null mean .....: 0.3357 vs 0.3576
-PHI p-value (9,999 permutations) .............: 0.0001
-PHI within operon (statistic, p) .............: 0.3626, p = 0.0001
-PHI within flanks (statistic, p) .............: 0.2841, p = 0.0001
+Mean incompatibility (4-gamete), all sites: 0.358
+Operon informative sites: 2091 (alignment columns 3,943..13,516); flank informative sites: 1078
+PHI (whole locus), observed vs null mean: 0.3357 vs 0.3576, p = 0.0001 (9,999 permutations)
+PHI within operon: 0.3626, p = 0.0001
+PHI within flanks: 0.2841, p = 0.0001
 
-* Some theory to keep in mind when interpreting results: low PHI & small p sugests
-  that nearby sites are more compatible than chance, which suggests
-  recombination. High PHI or a non-significant p do not necessarily prove the
-  absence of recombination, especially with few informative sites. The
-  incompatibility-vs-distance data also important: a rising trend is the
-  hallmark of recombination, while a flat line suggests clonal divergence. Also
-  keep in mind that this is all contemporary wisdom, not fact.
+Some theory to keep in mind when interpreting results: low PHI & small p suggests that nearby sites
+are more compatible than chance, which suggests recombination. High PHI or a non-significant p do
+not necessarily prove the absence of recombination, especially with few informative sites. The
+incompatibility-vs-distance data are also important: a rising trend is the hallmark of
+recombination, while a flat line suggests clonal divergence. Also keep in mind that this is all
+contemporary wisdom, not fact.
 
-FIGURES
-===============================================
-PDF ..........................................: 02_RESULTS/skp_operon_recombination_breakpoints.pdf
-PNG ..........................................: 02_RESULTS/skp_operon_recombination_breakpoints.png
-Cached alignment .............................: 02_RESULTS/UNDATIPELAGIBACTER_SKP_LOCUS_ALIGNED.fa
+Observations:
 
-OBSERVATIONS TO REMEMBER
-===============================================
-* (a) Divergence profile. Mean pairwise nucleotide identity dips from 94.5% across
-  the flanks to 76.2% over the operon, with the floor of the valley (57.2%)
-  falling within the operon span (a smooth, sub-gene divergence valley rather
-  than a sharp gene-boundary step).
+(a) Divergence profile. Mean pairwise nucleotide identity is 76.2% over the operon, lower than
+across the flanks (94.5%). Its lowest point (57.2%, alignment position 10,850) lies within the
+operon, in the BamA gene.
 
-* (b) Where conflict concentrates. Mean 4-gamete incompatibility per site is 0.36
-  over the operon vs 0.28 across the flanks: genealogical conflict concentrates
-  over the operon, where recombination has shuffled site histories.
+(b) Where conflict concentrates. Mean 4-gamete incompatibility per site is 0.36 over the operon,
+higher than across the flanks (0.28). Such conflict comes from recombination or from recurrent
+mutation.
 
-* (c) PHI test. Across the whole locus the observed PHI (0.336) is lower than the
-  permutation null mean (0.358; p = 0.0001): nearby sites are more compatible
-  than chance, the signature of recombination. Run separately, the operon (PHI =
-  0.363, p = 0.0001) and the flanks (PHI = 0.284, p = 0.0001) show the signal is
-  not confined to one part of the locus.
+(c) PHI test. Across the whole locus the observed PHI (0.336) is lower than the permutation null
+mean (0.358; p = 0.0001): nearby sites are more compatible than chance, the signature of
+recombination. Tested separately, the operon (PHI = 0.363, p = 0.0001) and the flanks (PHI = 0.284,
+p = 0.0001): both show the signal on their own, so it is not confined to one part of the locus.
 
-* (d) Incompatibility vs. distance. Mean incompatibility rises from 0.37 between
-  the closest site pairs to 0.24 between the farthest (trend r = -0.88). A
-  rising trend is the hallmark of recombination shuffling genealogies along the
-  locus; a flat line would indicate clonal divergence.
+(d) Incompatibility vs. distance. Mean incompatibility is 0.37 between the closest site pairs and
+0.24 between the farthest (first and last fifth of the 30 distance bins), with its maximum (0.39) at
+about 4,797 bp. Over the distance bins it falls with distance, the opposite of the rising trend
+expected under recombination (Pearson r = -0.88, p < 0.0001).
 ```
+
+A note on (d): the falling trend does not argue against recombination. The operon spans about 9.6 kb of the alignment, so no two sites more than 10 kb apart lie both within the operon, and pairs of sites within the operon are the most incompatible ones (0.39 on average, against 0.34 between operon and flank sites and 0.30 between flank sites). The farthest distance bins therefore hold only the less incompatible pairs. Within the operon alone, incompatibility shows no significant trend with distance (Pearson r = -0.27, p = 0.14 over 30 distance bins), so (d) is not informative for this locus, while the PHI test (c) is.
 
 And will generate the figure below for the Skp-encoding operon and its broader flanking genomic context:
 
-{% include IMAGE path="images/skp_operon_recombination_breakpoints.png" width="70" caption="Formal recombination tests across the contiguous Skp locus at nucleotide, sub-gene resolution. (a) Mean pairwise nucleotide identity in a 200-bp sliding window along the locus, resolving the divergence valley within and across genes. (b) Genealogical-conflict landscape: for each informative site, the mean 4-gamete incompatibility with its neighboring sites, positioned along the locus. (c) The pairwise homoplasy index (PHI / Φ<sub>w</sub>) test for recombination. The histogram is the null distribution of Φ<sub>w</sub> under 9,999 random permutations of site order; the red line is the observed value. (d) Mean 4-gamete incompatibility between pairs of informative sites as a function of the distance separating them. (Supplementary Figure 7 in the manuscript)." %}
+{% include IMAGE path="images/skp_operon_recombination_breakpoints.png" width="70" caption="Formal recombination tests across the contiguous Skp locus at nucleotide, sub-gene resolution. (a) Mean pairwise nucleotide identity in a 201-bp sliding window along the locus, resolving the divergence valley within and across genes. (b) Genealogical-conflict landscape: for each informative site, the mean 4-gamete incompatibility with its neighboring sites, positioned along the locus. (c) The pairwise homoplasy index (PHI / Φ<sub>w</sub>) test for recombination. The histogram is the null distribution of Φ<sub>w</sub> under 9,999 random permutations of site order; the red line is the observed value. (d) Mean 4-gamete incompatibility between pairs of informative sites as a function of the distance separating them. (Supplementary Figure 7 in the manuscript)." %}
 
 
 ### Testing the existence (or lack thereof) the epistatic co-selection signal centered on Skp
 
-This analysis required us to work with every single single-copy core gene in the *Undatipelagibacter* pangenome, so we first used the program {% include PROGRAM name="anvi-summarize" %} to generate the necessary files to be able to recover gene sequences for each gene cluster in the pangenome:
-
-```bash
-# summarize the pangenome
-anvi-summarize -p 01_DATA/UNDATIPELAGIBACTER-PAN.db -g 01_DATA/UNDATIPELAGIBACTER-GENOMES.db -o 02_RESULTS/UNDATIPELAGIBACTER-PAN-SUMMARY
-
-# decompress the key summary file
-gzip -d 02_RESULTS/UNDATIPELAGIBACTER-PAN-SUMMARY/UNDATIPELAGIBACTER_gene_clusters_summary.txt.gz
-```
+This analysis required us to work with every single single-copy core gene in the *Undatipelagibacter* pangenome, which is why we summarized the pangenome with the program {% include PROGRAM name="anvi-summarize" %} in the section on [position-wise sequence comparisons](#position-wise-sequence-comparisons-around-the-highly-divergent-skp-gene): its gene clusters summary file holds the sequences of every gene of every gene cluster in the pangenome.
 
 Then, we implemented yet another Python script ([skp_operon_coselection.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/skp_operon_coselection.py) -- also available to you in your `00_SCRIPTS` directory) to finally test the other side of the medallion: whether the Skp divergence can be explained by epistatic co-selection. The script maps substitutions in each gene onto the genome phylogeny we generated previously, and quantifies (while controlling for genome-wide divergence rate) the dN/dS selection gradient across the operon, the rate-independent co-divergence of each gene with Skp (both within the operon and, genome-wide, across all core single-copy genes), and the enrichment of Skp's co-divergence partners for cell-envelope functions, to test whether the valley is shaped by epistatic co-selection centered on Skp.
 
-Running the script the following way (which will take a loooong time to generate genome-wide null values),
+Running the script the following way (which will take a loooong time to generate genome-wide null values, which the script saves as `SKP_GENOMEWIDE_CODIVERGENCE_NULL.txt` and reuses on later runs with the same inputs), where `--lptd_clusters` are the six gene clusters of LptD and `--bama_cluster` the gene cluster of BamA,
 
-```
-python 00_SCRIPTS/skp_operon_coselection.py
+```bash
+python3 00_SCRIPTS/skp_operon_coselection.py \
+        --locus_dir 02_RESULTS/Undatipelagibacter/SKP-EXTENDED-LOCI \
+        --locus_map 02_RESULTS/Undatipelagibacter/SKP_LOCUS_MAP.txt \
+        --genome_tree 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick \
+        --skp_alignment 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa \
+        --gene_clusters_summary 02_RESULTS/Undatipelagibacter/PAN-SUMMARY/Undatipelagibacter_gene_clusters_summary.txt \
+        --operon_start_x 1295 \
+        --operon_end_x 1304 \
+        --skp_x 1300 \
+        --lptd_clusters GC_00001389 GC_00001401 GC_00002133 GC_00002143 GC_00003270 GC_00003324 \
+        --bama_cluster GC_00000909 \
+        -d 02_RESULTS/Undatipelagibacter \
+        -pw 6.27 \
+        -ph 9.40 \
+        --font "Helvetica Neue"
 ```
 
 will produce the following output in the terminal,
 
-```
-IS THE SKP OPERON VALLEY SHAPED BY CO-SELECTION CENTERED ON SKP?
-===============================================
-Locus directory ..............................: 02_RESULTS/UNDATIPELAGIBACTER-SKP-EXTENDED-LOCI
-Genome tree ..................................: 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick
-Genomes in analysis ..........................: 29
-Synteny positions in locus ...................: 18
+```no-copy
+29 genomes, 18 synteny positions in the locus
+Computing the genome-wide null: the partial co-divergence with Skp of every core single-copy gene (a few minutes) ...
 
-BUILDING THE GENOME-WIDE NULL
-===============================================
-No cached genome-wide null was found, so the partial co-divergence with Skp will
-now be computed for every core single-copy gene. This aligns hundreds of gene
-clusters and is the slow step (a few minutes); the result is cached to
-'02_RESULTS/UNDATIPELAGIBACTER_SKP_GENOMEWIDE_CODIVERGENCE_NULL.txt' and reused
-on later runs.
+Mean dN/dS, flanks vs operon vs Skp: 0.059 vs 0.227 vs 0.561
+Mean co-divergence with Skp, flanks vs operon (without Skp): 0.201 vs 0.551
 
+gene        region   dN/dS    co-divergence-with-Skp (partial)
+TrpD        flank    0.089    +0.382
+TrpC        flank    0.093    -0.010
+LexA        flank    0.026    +0.069
+GlnS        flank    0.087    +0.306
+LpxB        OPERON   0.113    +0.346
+LpxI        OPERON   0.132    +0.210
+LpxA        OPERON   0.104    +0.209
+LpxD        OPERON   0.169    +0.608
+FabA        OPERON   0.076    +0.734
+Skp         OPERON   0.561    +1.000 <- Skp itself
+BamA        OPERON   0.246    +0.833
+Dxr         OPERON   0.285    +0.747
+CdsA        OPERON   0.387    +0.684
+UppS        OPERON   0.194    +0.585
+Frr         flank    0.038    +0.283
+Tsf         flank    0.045    +0.200
+RpsB        flank    0.035    +0.035
+DnaE        flank    0.060    +0.341
 
-SELECTION GRADIENT AND CO-DIVERGENCE WITH SKP
-===============================================
-Mean dN/dS, flanks vs operon vs Skp ..........: 0.059 vs 0.227 vs 0.561
-Mean co-divergence with Skp, flanks vs operon : 0.216 vs 0.538
-  (operon genes co-diverge with Skp beyond rate; flanks should not) :
+Operon vs flank co-divergence with Skp (Mann-Whitney, greater): U = 63, p = 0.0039
 
-* gene region dN/dS co-divergence-with-Skp (partial)
+Core single-copy genes in the genome-wide null: 917
+Envelope genes in the null (COG category M): 67 / 917 (7.3%)
+Envelope fraction in the top decile: 20.9% (vs 7.3% overall)
+Envelope enrichment in the top decile (hypergeometric): p = 6.89e-06
+Envelope vs other co-divergence (Mann-Whitney): p = 7.89e-07
+Envelope vs rate-matched peers (Wilcoxon): median 60th percentile, p = 2.42e-02
+LptD: partial co-divergence +0.638, 73rd percentile vs rate-matched peers
+BamA: partial co-divergence +0.842, 100th percentile vs rate-matched peers
 
-* TrpD flank 0.089 +0.364
-* TrpC flank 0.093 +0.027
-* LexA flank 0.026 -0.108
-* GlnS flank 0.087 +0.284
-* LpxB OPERON 0.113 +0.339
-* LpxI OPERON 0.132 +0.175
-* LpxA OPERON 0.104 +0.359
-* LpxD OPERON 0.169 +0.524
-* FabA OPERON 0.076 +0.627
-* Skp OPERON 0.561 +1.000 <- Skp itself
-* BamA OPERON 0.246 +0.744
-* Dxr OPERON 0.285 +0.744
-* CdsA OPERON 0.387 +0.644
-* UppS OPERON 0.194 +0.684
-* Frr flank 0.038 +0.257
-* Tsf flank 0.045 +0.246
-* RpsB flank 0.035 +0.148
-* DnaE flank 0.060 +0.511
-Operon vs flank co-divergence with Skp (Mann-Whitney, greater) : U = 63, p = 0.0039
+Top 10 genome-wide Skp co-divergence partners:
+    GC_00000720  partial +0.78  (no COG annotation)
+    GC_00000741  partial +0.77  Pyridoxal 5'-phosphate homeostasis protein YggS, UPF000
+    GC_00000949  partial +0.76  Leucyl-tRNA synthetase (LeuS) (PDB:6LPF)
+    GC_00000933  partial +0.76  1-deoxy-D-xylulose 5-phosphate reductoisomerase (Dxr) (
+    GC_00000533  partial +0.76  Chromosome segregation protein Spo0J, contains ParB-lik
+    GC_00000574  partial +0.76  Lipopolysaccharide export LptBFGC system, permease prot [envelope]
+    GC_00000800  partial +0.73  4-hydroxy-L-threonine phosphate dehydrogenase PdxA (Pdx
+    GC_00001015  partial +0.72  3-hydroxymyristoyl/3-hydroxydecanoyl-(acyl carrier prot
+    GC_00000943  partial +0.72  Outer membrane protein assembly factor BamD, BamD/ComL  [envelope]
+    GC_00000742  partial +0.71  Uroporphyrinogen-III decarboxylase HemE (HemE) (PDB:2DG
 
-GENOME-WIDE: ARE SKP'S PARTNERS THE CELL ENVELOPE?
-===============================================
-Core single-copy genes in null ...............: 924
-Envelope genes in null (COG cat. M) ..........: 66 / 924 (7.1%)
-Envelope fraction in top decile ..............: 15.2% (vs 7.1% overall)
-Envelope enrichment in top decile (hypergeometric) : p = 3.49e-03
-Envelope vs other co-divergence (Mann-Whitney) : p = 4.67e-08
-Envelope vs rate-matched peers (Wilcoxon) ....: median 60th pct, p = 1.92e-03
-LptD .........................................: partial co-divergence +0.640, 80th percentile vs rate-matched peers
-BamA .........................................: partial co-divergence +0.716, 87th percentile vs rate-matched peers
+Observations:
 
-* Top 10 genome-wide Skp co-divergence partners:
-    - GC_00000720 partial +0.76 (no COG annotation)
-    - GC_00000741 partial +0.74 Pyridoxal 5'-phosphate homeostasis protein YggS, UPF000
-    - GC_00000933 partial +0.73 1-deoxy-D-xylulose 5-phosphate reductoisomerase (Dxr) (
-    - GC_00000533 partial +0.67 Chromosome segregation protein Spo0J, contains ParB-lik
-    - GC_00000914 partial +0.67 Cell division protein FtsI, peptidoglycan transpeptidas [envelope]
-    - GC_00000943 partial +0.66 Outer membrane protein assembly factor BamD, BamD/ComL [envelope]
-    - GC_00000574 partial +0.66 Lipopolysaccharide export LptBFGC system, permease prot [envelope]
-    - GC_00000734 partial +0.65 Undecaprenyl pyrophosphate synthase (UppS) (PDB:1X07)
-    - GC_00000824 partial +0.65 Preprotein translocase subunit SecB (SecB) (PDB:1OZB)
-    - GC_00001048 partial +0.64 Molecular chaperone GrpE (heat shock protein HSP-70) (G
+(a) Selection gradient. Mean pairwise dN/dS is 0.06 across the flank genes (0.03 to 0.09), 0.19
+across Skp's operon neighbors and 0.56 at Skp; the highest value of the locus is at Skp (0.56). No
+locus gene has dN/dS above 1, the signature of classical positive selection. Within the operon,
+dN/dS falls with the distance from Skp (Spearman rho = -0.34, p = 0.3403): no significant gradient
+centered on Skp.
 
-FIGURES
-===============================================
-PDF ..........................................: 02_RESULTS/skp_operon_coselection.pdf
-PNG ..........................................: 02_RESULTS/skp_operon_coselection.png
+(b) Co-divergence with Skp. Skp's operon neighbors co-diverge with Skp more than the flank genes do
+(mean partial Spearman +0.55 vs +0.20, controlling for genome-wide branch length). The one-sided
+Mann-Whitney test (operon > flanks) gives p = 0.0039, significant at 0.05.
 
-OBSERVATIONS TO REMEMBER
-===============================================
-* (a) Selection gradient. dN/dS is low and flat across the flanks (mean 0.06) and
-  peaks at Skp (0.56), with intermediate values across its operon neighbors
-  (operon mean 0.23). Every locus gene stays below 1, i.e. relaxed/diversifying
-  constraint rather than classical positive selection (shows a selection-
-  intensity gradient centered on Skp).
+(c) Co-varying block. Mean pairwise co-divergence is +0.48 among the operon genes and +0.26 between
+operon and flank genes (higher within the operon). Within the operon, co-divergence falls with the
+distance between genes (Spearman rho = -0.65, permutation p = 0.0002 for a decay): a significant
+distance decay, as expected if staggered recombination decouples neighbors.
 
-* (b) Co-divergence with Skp. Operon genes co-diverge with Skp far more than the
-  flanking genes (mean 0.54 vs 0.22; Mann-Whitney p = 3.9e-03), beyond the
-  shared rate effect.
+(d) Do the two signals agree? Across the 18 locus genes, co-divergence with Skp and dN/dS are
+positively correlated (Spearman rho = +0.72, p = 0.0007, significant); without Skp itself, whose co-
+divergence with itself is 1 by definition, they are positively correlated (Spearman rho = +0.67, p =
+0.0033, significant).
 
-* (c) Co-varying block. Co-divergence is higher within the operon (mean +0.48)
-  than between operon and flank genes (mean +0.27): the operon forms a coherent,
-  positively co-varying block rather than a distance-decaying pattern, as
-  expected if the genes share a selective regime.
+(e) Functional identity. Genome-wide, the 67 envelope genes (COG category M) co-diverge with Skp
+more than the 850 other core genes (median partial +0.23 vs +0.12; one-sided Mann-Whitney p <
+0.0001, significant). They make up 20.9% of Skp's top-decile partners vs 7.3% of all core genes
+(hypergeometric p < 0.0001, a significant enrichment). LptD ranks above 99% and BamA above all of
+the core genes.
 
-* (d) The two signals agree. Across genes, co-divergence with Skp and dN/dS track
-  each other (Spearman rho = +0.76): the genes that follow Skp most closely are
-  also under the most relaxed/diversifying selection (Skp at upper right, flanks
-  at lower left).
-
-* (e) Functional identity. Genome-wide, envelope-biogenesis genes (COG category M)
-  co-diverge with Skp more than the rest of the core genome (Mann-Whitney p =
-  4.7e-08) and are enriched among Skp's top-decile partners (15.2% vs 7.1%
-  overall; hypergeometric p = 3.5e-03). Skp's outer-membrane clients LptD and
-  BamA sit among the envelope genes.
-
-* (f) Rate control. Each envelope gene's percentile vs the non-envelope genes
-  closest to it in substitution count sits above the 50th percentile (median
-  60th; Wilcoxon p = 1.9e-03), as do LptD and BamA (80th and 87th percentiles)
-  (so the envelope signal is NOT a by-product of evolutionary rate).
+(f) Rate control. Against the 15 non-envelope genes closest to each in substitution count, the
+envelope genes reach a median percentile of 60, above the 50 expected from rate alone (one-sided
+Wilcoxon p = 0.0242); LptD and BamA reach the 73rd and 100th percentiles. So the envelope signal is
+not explained by evolutionary rate alone.
 ```
 
 and create the following figure that summarize the results here:
 
-{% include IMAGE path="images/skp_operon_coselection.png" width="70" caption="Selection and co-divergence across the Skp locus and genome-wide. Operon-internal analyses (a-d) use the per-gene codon alignments of all locus genes with amino-acid substitutions mapped onto each branch of the genome tree by Fitch parsimony, and the genome-wide analyses (e-f) apply the same test to all single-copy core genes. Throughout, 'co-divergence with Skp' indicates the partial Spearman correlation between the per-branch substitutions of a given gene and Skp, while controlling for genome-wide branch length. In a-d the operon is shaded and Skp is marked. (a) Mean pairwise dN/dS (Nei-Gojobori) at each locus gene. (b) Each gene's rate-controlled co-divergence with Skp. (c) Pairwise co-divergence among all locus genes. (d) dN/dS versus co-divergence with Skp, one point per gene. (e) Genome-wide partial co-divergence with Skp for envelope-biogenesis genes (COG category M; n = 66) versus all other single-copy core genes (n = 858), with Skp's outer-membrane clients LptD and BamA overlaid. (f) Each envelope gene's percentile rank for co-divergence with Skp among the non-envelope genes closest to it in substitution count. (Supplementary Figure 9 in the manuscript)." %}
+{% include IMAGE path="images/skp_operon_coselection.png" width="70" caption="Selection and co-divergence across the Skp locus and genome-wide. Operon-internal analyses (a-d) use the per-gene codon alignments of all locus genes with amino-acid substitutions mapped onto each branch of the genome tree by Fitch parsimony, and the genome-wide analyses (e-f) apply the same test to all single-copy core genes. Throughout, 'co-divergence with Skp' indicates the partial Spearman correlation between the per-branch substitutions of a given gene and Skp, while controlling for genome-wide branch length. In a-d the operon is shaded and Skp is marked. (a) Mean pairwise dN/dS (Nei-Gojobori) at each locus gene. (b) Each gene's rate-controlled co-divergence with Skp. (c) Pairwise co-divergence among all locus genes. (d) dN/dS versus co-divergence with Skp, one point per gene. (e) Genome-wide partial co-divergence with Skp for envelope-biogenesis genes (COG category M; n = 67) versus all other single-copy core genes (n = 850), with Skp's outer-membrane clients LptD and BamA overlaid. (f) Each envelope gene's percentile rank for co-divergence with Skp among the non-envelope genes closest to it in substitution count. (Supplementary Figure 9 in the manuscript)." %}
 
 ### Ruling out co-import: is the within-operon co-divergence a recombination artifact?
 
@@ -1393,97 +1442,102 @@ The conventional population genetics wisdom tells us that genes that are *co-imp
 
 This is quite a difficult task though for other reasons. This control needs a per-genome, per-branch call of whether each gene is *native* or *imported*, assigned to the specific branch on which the import happened, together with the contiguous tracts that carried it. Such a summary is not available to us so far, and it would be lazy to manufacture a hand-picked identity cutoff to cut that corner. Our recombination analyses so far produced a continuous consensus-identity matrix and a four-gamete/PHI landscape, but neither is a *per-allele* call. So we first needed to generate the missing data for any co-import control. Luckily there is [ClonalFrameML](https://doi.org/10.1371/journal.pcbi.1004041) to save the day, an established recombination-mosaic caller. ClonalFrameML could reconstruct the imported DNA segments, identifying both the evolutionary branch where each import occurred, *and* the contiguous tract that was transferred in theory. This also means that imported regions are defined by the model's own reconstruction, which is much safer compared to us choosing an arbitrary identity cutoff to define what should be considered what is transferred and what is not.
 
-ClonalFrameML caused some serious installation headaches, so we decided to put it in its own conda environment, which you can create once with:
+ClonalFrameML is part of the `henoch_et_al_2026` conda environment we created at the beginning.
 
-```bash
-conda create -y -n henoch_selection -c conda-forge -c bioconda clonalframeml
-```
-
-The analysis itself is a single Python script ([skp_operon_coimport_control.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/skp_operon_coimport_control.py); also available to you in your `00_SCRIPTS` directory) which calls `ClonalFrameML` thorught its conda environment (without you leaving your current conda environment). It reuses the exact co-divergence machinery from the co-selection script (Fitch parsimony onto the genome tree, then the rate-controlled partial Spearman), but then runs `ClonalFrameML` on the cached whole-locus nucleotide alignment using the genome tree as the clonal genealogy, maps the reconstructed import tracts back onto the branches of the genome tree by matching bipartitions, and then recomputes its co-divergence with Skp *after removing the branches on which that gene and Skp were co-imported* (i.e., the "clonal residual"). And it does this for each operon gene.
+The analysis itself is a single Python script ([skp_operon_coimport_control.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/skp_operon_coimport_control.py); also available to you in your `00_SCRIPTS` directory) which calls `ClonalFrameML` from the `henoch_et_al_2026` environment. It reuses the exact co-divergence machinery from the co-selection script (Fitch parsimony onto the genome tree, then the rate-controlled partial Spearman), but then runs `ClonalFrameML` on the cached whole-locus nucleotide alignment using the genome tree as the clonal genealogy, maps the reconstructed import tracts back onto the branches of the genome tree by matching bipartitions, and then recomputes its co-divergence with Skp *after removing the branches on which that gene and Skp were co-imported* (i.e., the "clonal residual"). And it does this for each operon gene.
 
 The logic here is that if the operon co-divergence was merely a co-import artifact, it should be identical to its flanks once shared-import branches are removed. As position-independent positive controls, the script also measures LptD and SurA (which is 195K away from Skp in the genome). Since both genes are encoded far outside the locus, they cannot be carried by the same recombination event and are therefore unaffected by this control by definition. If either control were to change, it would suggest that the branch assignments are incorrect.
+
+The control also needs the amino acid sequences of SurA, which we recovered with a small script that we describe in more detail [below](#connecting-two-divergence-valleys-do-skp-and-sura-co-evolve-beyond-the-genome):
+
+```bash
+python3 00_SCRIPTS/export_sura_gene_aa_seqs.py \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        --species Undatipelagibacter \
+        --gene_clusters_summary 02_RESULTS/Undatipelagibacter/PAN-SUMMARY/Undatipelagibacter_gene_clusters_summary.txt \
+        --synteny_position 1664 \
+        -o 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SURA_GENES_AA_UNALIGNED.fa
+```
 
 This is how we ran the script:
 
 ```bash
-python 00_SCRIPTS/skp_operon_coimport_control.py
+python3 00_SCRIPTS/skp_operon_coimport_control.py \
+        --locus_dir 02_RESULTS/Undatipelagibacter/SKP-EXTENDED-LOCI \
+        --locus_map 02_RESULTS/Undatipelagibacter/SKP_LOCUS_MAP.txt \
+        --genome_tree 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick \
+        --locus_alignment 02_RESULTS/Undatipelagibacter/SKP_LOCUS_ALIGNED.fa \
+        --gene_clusters_summary 02_RESULTS/Undatipelagibacter/PAN-SUMMARY/Undatipelagibacter_gene_clusters_summary.txt \
+        --sura_seqs 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SURA_GENES_AA_UNALIGNED.fa \
+        --operon_start_x 1295 \
+        --operon_end_x 1304 \
+        --skp_x 1300 \
+        --lptd_clusters GC_00001389 GC_00001401 GC_00002133 GC_00002143 GC_00003270 GC_00003324 \
+        -d 02_RESULTS/Undatipelagibacter \
+        -pw 6.27 \
+        -ph 6.27 \
+        --font "Helvetica Neue"
 ```
 
 And it produced the following output in the terminal:
 
 ```no-copy
-IS WITHIN-OPERON CO-DIVERGENCE A CO-IMPORT ARTIFACT?
-===============================================
-ClonalFrameML ................................: running on the whole-locus alignment ...
-Genome tree ..................................: 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick
-Co-divergence source .........................: reused from skp_operon_coselection (Fitch + partial Spearman)
-Import tracts (ClonalFrameML) ................: 02_RESULTS/UNDATIPELAGIBACTER_SKP_COIMPORT_TRACTS.txt (57 reconstructed tracts)
-CFML R/theta, 1/delta, nu ....................: 0.006144, 0.0001931, 0.03386
+Running ClonalFrameML on the whole-locus alignment ...
+Import tracts (ClonalFrameML): 58 reconstructed tracts, written to 02_RESULTS/Undatipelagibacter/SKP_COIMPORT_TRACTS.txt
+ClonalFrameML R/theta, 1/delta, nu: 0.006144, 0.000194, 0.03397
+Locus-scale (19 kb) ClonalFrameML parameter estimates are noisy; treat R/theta, delta and nu as
+indicative, not precise. fastGEAR is the locus-appropriate alternative if these look unstable.
+Skp imported on 18 genome-tree branches
+Null iterations / seed: 999 / 1
 
-* Locus-scale (~19 kb) ClonalFrameML parameter estimates are noisy; treat R/theta,
-  delta and nu as indicative, not precise. fastGEAR is the locus-appropriate
-  alternative if these look unstable.
+Operon genes vs co-import control (co-divergence with Skp):
+gene     observed   clonal-residual   drop     co-imp br   emp_p    verdict
+LpxB     +0.346     +0.535          -0.190     4       0.998   survives
+LpxI     +0.210     +0.478          -0.268     6       1.000   survives
+LpxA     +0.209     +0.449          -0.240     6       0.992   survives
+LpxD     +0.608     +0.814          -0.205    11       0.998   survives
+FabA     +0.734     +0.863          -0.129    16       0.998   survives  <- next to Skp
+BamA     +0.833     +0.902          -0.069    18       0.966   survives  <- next to Skp
+Dxr      +0.747     +0.756          -0.009    18       0.514   survives
+CdsA     +0.684     +0.811          -0.127    18       0.967   survives
+UppS     +0.585     +0.792          -0.207    17       0.988   survives
+Operon block co-divergence, observed vs clonal: +0.551 vs +0.711 (flanks +0.201)
+Fraction of operon co-divergence attributable to co-import: -29%
 
-Skp imported on ..............................: 19 genome-tree branch(es)
-Null iterations / seed .......................: 999 / 1
+Partners outside the locus (co-import-immune positive control):
+SurA  : observed +0.820   clonal +0.820   (immune, as expected)
+LptD  : observed +0.661   clonal +0.661   (immune, as expected)
 
-OPERON GENES vs CO-IMPORT CONTROL (co-divergence with Skp)
-===============================================
-* gene observed clonal-residual drop co-imp br emp_p verdict
-* LpxB +0.339 +0.618 -0.279 4 1.000 survives (shared selection)
-* LpxI +0.175 +0.392 -0.216 6 0.997 survives (shared selection)
-* LpxA +0.359 +0.592 -0.234 7 0.999 survives (shared selection)
-* LpxD +0.524 +0.749 -0.224 11 0.999 survives (shared selection)
-* FabA +0.627 +0.872 -0.245 16 1.000 survives (shared selection)
-* BamA +0.744 +0.774 -0.030 19 0.712 survives (shared selection) <- headline (adjacent to Skp)
-* Dxr +0.744 +0.768 -0.024 19 0.529 survives (shared selection)
-* CdsA +0.644 +0.796 -0.152 19 0.985 survives (shared selection) <- headline (adjacent to Skp)
-* UppS +0.684 +0.781 -0.097 17 0.936 survives (shared selection)
-Operon block co-divergence, observed vs clonal : +0.538 vs +0.705 (flanks +0.216)
-Fraction of operon co-divergence attributable to co-import : -31%
+Observations:
 
-DISPERSED PARTNERS (co-import-IMMUNE positive control)
-===============================================
-* SurA (~195 kb): observed +0.819 clonal +0.819 (immune, as expected)
-* LptD : observed +0.678 clonal +0.678 (immune, as expected)
-* These lie outside every locus tract, so no reconstructed import can cover them;
-  their co-divergence with Skp is unchanged by construction. If they moved, the
-  null would be mis-specified.
+(a) Operon co-divergence, observed vs clonal residual. Across the 9 operon genes other than Skp,
+mean co-divergence with Skp is +0.55 observed and +0.71 after removing the branches on which each
+gene was co-imported with Skp (higher; flank mean +0.20). The clonal residual stays above 1.5 times
+the flank mean, so the operon signal is not explained by shared physical transfer.
 
-FIGURES
-===============================================
-PDF ..........................................: 02_RESULTS/skp_operon_coimport_control.pdf
-PNG ..........................................: 02_RESULTS/skp_operon_coimport_control.png
-Cached tracts ................................: 02_RESULTS/UNDATIPELAGIBACTER_SKP_COIMPORT_TRACTS.txt
+(b) The genes next to Skp, which can ride the same tracts and are therefore treated as at risk, not
+as controls. FabA: observed +0.73, clonal residual +0.86, co-imported with Skp on 16 branches, p =
+0.998; BamA: observed +0.83, clonal residual +0.90, co-imported with Skp on 18 branches, p = 0.966.
 
-OBSERVATIONS TO REMEMBER
-===============================================
-* (a) Operon co-divergence, observed vs clonal residual. Across the operon, co-
-  divergence with Skp is +0.54 observed and +0.70 after removing the branches on
-  which each gene was co-imported with Skp (flank mean +0.22). The operon signal
-  largely survives the co-import removal -- it is not merely shared physical
-  transfer.
-* (b) The adjacency-at-risk genes. BamA (our 87th-percentile headline) shows
-  observed co-divergence +0.74 and clonal residual +0.77 (co-imported with Skp
-  on 19 branch(es), emp_p = 0.712). BamA sits immediately next to Skp and can
-  ride the same tract, so it is treated as at-risk, not a control.
-* (c) The decisive asymmetry. SurA (~195 kb away) and LptD lie outside every locus
-  tract, so their co-divergence with Skp (SurA +0.82, LptD +0.68) is immune to
-  the co-import control by construction and is unchanged. The position-
-  independent signal therefore cannot be a by-product of shared physical import.
-* (d) Mechanism. ClonalFrameML reconstructs 57 imported tracts across the lineages
-  (R/theta = 0.00614, nu = 0.0339); these per-lineage tracts, not an invented
-  identity cutoff, define co-import. 9 of 9 operon genes retain co-divergence
-  above the co-import null.
+(c) Partners outside the locus. SurA and LptD are not part of the exported locus, so no locus tract
+can cover them; their co-divergence with Skp is SurA +0.82 (above the flank mean), LptD +0.66 (above
+the flank mean). Their co-divergence with Skp is unchanged by construction, so it cannot come from
+co-import within this locus.
+
+(d) Mechanism. ClonalFrameML reconstructs 58 imported tracts across the lineages (R/theta = 0.00614,
+nu = 0.034); Skp is imported on 18 branches. These per-lineage tracts, not an identity cutoff,
+define co-import. 9 of 9 operon genes keep their co-divergence with Skp after co-import removal (no
+significant drop against random branch removal at 0.05, or a clonal residual above 1.5 times the
+flank mean).
 ```
 
 and creates the following figure that summarizes the result:
 
-{% include IMAGE path="images/skp_operon_coimport_control.png" width="70" caption="Ruling out co-import as the source of the within-operon co-divergence with Skp. (a) The observed co-divergence of each operon gene with Skp (partial Spearman, controlling for genome-wide branch length) versus the clonal residual computed after removing the branches on which that gene and Skp were co-imported, with the flank mean drawn as a dotted line. (b) The fraction of each gene's Skp co-divergence attributable to co-import (observed minus clonal, as a percentage of observed); the Skp-adjacent genes BamA and CdsA are highlighted in red. Negative values mean the co-divergence is if anything higher once co-imported branches are removed. (c) The two dispersed partners SurA (~195 kb from Skp) and LptD, both encoded outside the locus, whose clonal residual equals their observed co-divergence, i.e. they are immune to the control by construction. (d) The per-lineage map of ClonalFrameML-reconstructed imported tracts, with genomes ordered by the genome phylogeny and the operon (light) and Skp (dark) columns shaded, so the mechanism is legible. (Supplementary Figure 10 in the manuscript)." %}
+{% include IMAGE path="images/skp_operon_coimport_control.png" width="70" caption="Ruling out co-import as the source of the within-operon co-divergence with Skp. (a) The observed co-divergence of each operon gene with Skp (partial Spearman, controlling for genome-wide branch length) versus the clonal residual computed after removing the branches on which that gene and Skp were co-imported, with the flank mean drawn as a dotted line. (b) The fraction of each gene's Skp co-divergence attributable to co-import (observed minus clonal, as a percentage of observed); the Skp-adjacent genes FabA and BamA are highlighted in red. Negative values mean the co-divergence is if anything higher once co-imported branches are removed. (c) The two dispersed partners SurA (~195 kb from Skp) and LptD, both encoded outside the locus, whose clonal residual equals their observed co-divergence, i.e. they are immune to the control by construction. (d) The per-lineage map of ClonalFrameML-reconstructed imported tracts, with genomes ordered by the genome phylogeny and the operon (light) and Skp (dark) columns shaded, so the mechanism is legible. (Supplementary Figure 10 in the manuscript)." %}
 
-Here is what we learn from this: removing the branches on which each operon gene was co-imported with Skp does *not* weaken the co-divergence signal within the operon. Instead, it makes the signal even stronger as the average operon–Skp co-divergence increases from 0.54 to 0.71 in the clonal residual, while the flanking genes remain low at 0.22 as expected. This means that the sequence divergence in none of the operon genes can be explained simply as artifacts of being imported together with Skp, including BamA and CdsA, the two genes immediately adjacent to Skp that were the most likely to have shared the same recombination tract. Co-divergence scores for BamA goes from 0.74 to 0.77, and for CdsA goes from 0.64 to 0.80 with Skp after removing the shared co-import branches. The two external functional partners, SurA and LptD, serve as controls because they lie outside the locus and therefore cannot be co-imported on the same DNA segment. As expected, neither changes after the control is applied.
+Here is what we learn from this: removing the branches on which each operon gene was co-imported with Skp does *not* weaken the co-divergence signal within the operon. Instead, it makes the signal even stronger as the average operon–Skp co-divergence increases from 0.55 to 0.71 in the clonal residual, while the flanking genes remain low at 0.20 as expected. This means that the sequence divergence in none of the operon genes can be explained simply as artifacts of being imported together with Skp, including FabA and BamA, the two genes immediately adjacent to Skp that were the most likely to have shared the same recombination tract. Co-divergence scores for FabA goes from 0.73 to 0.86, and for BamA goes from 0.83 to 0.90 with Skp after removing the shared co-import branches. The two external functional partners, SurA and LptD, serve as controls because they lie outside the locus and therefore cannot be co-imported on the same DNA segment. As expected, neither changes after the control is applied.
 
-Together, these results show that shared recombination tracts cannot explain the observed co-divergence. Instead, the pattern is consistent with the operon genes co-diverging because they are evolving under shared functional selection rather than simply being carried together during recombination.
+Together, these results show that co-import on shared recombination tracts cannot explain the observed co-divergence: the operon genes still co-diverge with Skp on the branches on which they were not imported together with it, as expected if they evolve under shared functional selection. This control does not rule out every role of recombination, though: within the operon, co-divergence decays with the distance between genes (observation (c) of the co-selection analysis above), which staggered recombination would also produce.
 
 {:.notice}
 As with the other permutation-based analyses on this page, rerunning the upstream IQ-TREE step to reconstruct the gene/genome phylogenies can produce small changes in final trees and slightly alter the reported values without affecting this conclusion.
@@ -1494,41 +1548,46 @@ While what can be explained by recombination is an endless pit thanks to decades
 
 The co-selection analysis above points a genome-wide process around the cell envelope. But we also wanted to REALLY establish some direct insights into this co-divergence patterns around cell envelope related genes so far we gleaned through summary statistics. Somewhere else in the pangenome graph, between `GC_00001256_1` (LptF) and `GC_00000656_1` (Gmk), we found another volcano-shaped divergence gradient with very low Expansion and very high Complexity value on the graph, just like the region that encoded Skp.
 
-The floor of this second divergence valley was the periplasmic chaperone **SurA** (synteny position 1762 in the graph). The very interesting thing is that Skp and SurA are two parallel periplasmic chaperone pathways that escort outer-membrane proteins from the Sec translocon to the BamA assembly machine, so SurA is the *natural* gene to which we can ask a much sharper question: **is the co-evolutionary signal between Skp and SurA stronger than the signal between either of them and the genome phylogeny?** Because if the answer to that qeustion turns out to be a clear yes, then we would be able to confirm that the shared selective regime on the chaperone pathway encoded by two functionally analogous/linked genes such as Skp and SurA that are encoded so far apart in each genome gene trees track each other beyond their shared ancestory dictates.
+The floor of this second divergence valley was the periplasmic chaperone **SurA** (synteny position 1664 in the graph). The very interesting thing is that Skp and SurA are two parallel periplasmic chaperone pathways that escort outer-membrane proteins from the Sec translocon to the BamA assembly machine, so SurA is the *natural* gene to which we can ask a much sharper question: **is the co-evolutionary signal between Skp and SurA stronger than the signal between either of them and the genome phylogeny?** Because if the answer to that qeustion turns out to be a clear yes, then we would be able to confirm that the shared selective regime on the chaperone pathway encoded by two functionally analogous/linked genes such as Skp and SurA that are encoded so far apart in each genome gene trees track each other beyond their shared ancestory dictates.
 
-Rather than clicking through the interactive interface, this time we recovered all the genes for SurA with a small Python script ([export_sura_gene_aa_seqs.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/export_sura_gene_aa_seqs.py); available to you in your `00_SCRIPTS` directory) that reads the {% include PROGRAM name="anvi-summarize" %} outout and reports a FASTA file of amino acids (the script also reproduces the Skp FASTA byte-for-byte when pointed at the Skp position, but instead of retrospectively changing our workflow, we decided to leave it the way we did it with the interactive interface (because it is arguably more fun to do it that way)). Running this script the following way,
+As for Skp, we recovered all the genes for SurA with a small Python script ([export_sura_gene_aa_seqs.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/export_sura_gene_aa_seqs.py); available to you in your `00_SCRIPTS` directory), the SurA counterpart of `export_skp_gene_aa_seqs.py`, which reads the {% include PROGRAM name="anvi-summarize" %} outout and reports a FASTA file of amino acids. We already ran this script before the [co-import control](#ruling-out-co-import-is-the-within-operon-co-divergence-a-recombination-artifact) above, the following way,
 
 ```bash
-python 00_SCRIPTS/export_sura_gene_aa_seqs.py
+python3 00_SCRIPTS/export_sura_gene_aa_seqs.py \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        --species Undatipelagibacter \
+        --gene_clusters_summary 02_RESULTS/Undatipelagibacter/PAN-SUMMARY/Undatipelagibacter_gene_clusters_summary.txt \
+        --synteny_position 1664 \
+        -o 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SURA_GENES_AA_UNALIGNED.fa
 ```
 
-generated `01_DATA/UNDATIPELAGIBACTER_SURA_GENES_AA_UNALIGNED.fa` (one sequence per genome with the genome name as the defline, in the exact format of `01_DATA/UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa`) with the following terminal output for SurA:
+which generated `02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SURA_GENES_AA_UNALIGNED.fa` (one sequence per genome with the genome name as the defline, in the exact format of `02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa`) with the following terminal output for SurA:
 
 ```no-copy
-SurA
-===============================================
-Synteny position .............................: 1,762
-Gene clusters at position ....................: 10 (GC_00001413, GC_00001571, GC_00001708, GC_00001888, GC_00001921, GC_00002223, GC_00002883, GC_00002942, GC_00003139, GC_00003473)
-Genomes recovered ............................: 29
-Output FASTA .................................: 01_DATA/UNDATIPELAGIBACTER_SURA_GENES_AA_UNALIGNED.fa
+Synteny position 1664: 10 gene clusters (GC_00001413, GC_00001571, GC_00001708, GC_00001888, GC_00001921, GC_00002223, GC_00002883, GC_00002942, GC_00003139, GC_00003473)
+Sequences of 29 of the 29 genomes of the pangenome written to 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SURA_GENES_AA_UNALIGNED.fa
 ```
 
 We then put the SurA file through the same `muscle` -> `trimal` -> IQ-TREE pipeline we used for Skp:
 
 ```bash
-mkdir -p 02_RESULTS/SURA-PHYLOGENETICS
+# activate the anvio-dev environment
+conda deactivate
+conda activate anvio-dev
+
+mkdir -p 02_RESULTS/Undatipelagibacter/SURA-PHYLOGENETICS
 
 # align
-muscle -in 01_DATA/UNDATIPELAGIBACTER_SURA_GENES_AA_UNALIGNED.fa \
-       -out 02_RESULTS/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA_RAW.fa
+muscle -align 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER_SURA_GENES_AA_UNALIGNED.fa \
+       -output 02_RESULTS/Undatipelagibacter/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA_RAW.fa
 
 # trim excessive gaps
-trimal -in 02_RESULTS/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA_RAW.fa \
-       -out 02_RESULTS/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.fa \
+trimal -in 02_RESULTS/Undatipelagibacter/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA_RAW.fa \
+       -out 02_RESULTS/Undatipelagibacter/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.fa \
        -gt 0.50
 
 # compute the gene tree
-iqtree -s 02_RESULTS/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.fa \
+iqtree -s 02_RESULTS/Undatipelagibacter/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.fa \
        -m LG+F+R10 \
        -T 10 \
        -ntmax 25 \
@@ -1536,55 +1595,55 @@ iqtree -s 02_RESULTS/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.fa \
        -B 1000
 
 # rename the tree to a meaningful name
-mv 02_RESULTS/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.fa.treefile \
-   02_RESULTS/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.newick
+mv 02_RESULTS/Undatipelagibacter/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.fa.treefile \
+   02_RESULTS/Undatipelagibacter/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.newick
 ```
 
 {:.warning}
-As with the genome and Skp trees, re-running IQ-TREE here can yield ever so slightly different SurA trees from one run to the next (a by-product of the maximum-likelihood search), with correspondingly tiny changes in the numbers below; none of them alter the conclusion. For byte-perfect reproduction of our results, use the `.newick` file already in your git clone rather than re-running IQ-TREE.
+As with the genome and Skp trees, re-running IQ-TREE here can yield ever so slightly different SurA trees from one run to the next (a by-product of the maximum-likelihood search), with correspondingly tiny changes in the numbers below; none of them alter the conclusion. Your clone of our repository already contains the SurA tree that gave us the outputs on this page, so you can skip the `iqtree` command and the renaming of the tree file in the block above to keep it; if you run them, your own tree replaces it.
 
 Finally, we implemented a Python script ([skp_sura_genome_tree_congruence.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/skp_sura_genome_tree_congruence.py); available to you in your `00_SCRIPTS` directory) that compares the Skp gene tree, the SurA gene tree and the *Undatipelagibacter* genome tree against one another. For each of the three pairwise relationships (Skp-SurA, Skp-genome, SurA-genome) it runs the same two complementary tests used earlier for Skp vs. the genome: (1) a Mantel permutation test on the trees' pairwise patristic distances, and (2) the rate-controlled per-branch co-divergence (mapping each gene's amino-acid substitutions onto every branch of the genome tree by Fitch parsimony, then taking the Spearman correlation between genes).
 
 It then runs the two "beyond the genome" tests that actually answer the question: a **partial Mantel test** of Skp vs SurA holding the genome distance matrix fixed, and the **partial Spearman** of the Skp and SurA per-branch substitutions controlling for genome-wide branch length. For the visualization, every tree is first re-rooted *de novo* at its midpoint and only then are its internal nodes rotated to untangle the tanglegrams (since rooting and rotation change only the drawing, never the statistic, since distances and substitution counts are invariant to such trickery). Running this script the following way,
 
 ```bash
-python 00_SCRIPTS/skp_sura_genome_tree_congruence.py
+# activate the henoch_et_al_2026 environment
+conda deactivate
+conda activate henoch_et_al_2026
+
+python3 00_SCRIPTS/skp_sura_genome_tree_congruence.py \
+        --genome_tree 02_RESULTS/Undatipelagibacter/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick \
+        --skp_tree 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.newick \
+        --sura_tree 02_RESULTS/Undatipelagibacter/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.newick \
+        --skp_alignment 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.fa \
+        --sura_alignment 02_RESULTS/Undatipelagibacter/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.fa \
+        -d 02_RESULTS/Undatipelagibacter \
+        -pw 6.27 \
+        -ph 4.00 \
+        --font "Helvetica Neue"
 ```
 
 produces the following terminal output,
 
 ```no-copy
-Skp vs SurA vs GENOME TREE CONGRUENCE
-===============================================
-Genome tree ..................................: 02_RESULTS/UNDATIPELAGIBACTER-PHYLOGENOMICS/UNDATIPELAGIBACTER-ALPHASCGs.newick
-Skp gene tree ................................: 02_RESULTS/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA.newick
-SurA gene tree ...............................: 02_RESULTS/SURA-PHYLOGENETICS/UNDATIPELAGIBACTER_SURA_GENES_AA.newick
-Genomes in analysis ..........................: 29
+29 genomes
 
-PAIRWISE CONGRUENCE (patristic distances, Mantel)
-===============================================
-Skp vs SurA ..................................: Spearman r = 0.703, Pearson r = 0.904, Mantel p = 0.0000
-Skp vs genome ................................: Spearman r = 0.419, Pearson r = 0.804, Mantel p = 0.0000
-SurA vs genome ...............................: Spearman r = 0.420, Pearson r = 0.797, Mantel p = 0.0001
-Skp vs SurA | genome (partial Mantel) ........: partial r = 0.655, p = 0.0000
+Pairwise congruence (patristic distances, Mantel):
+  Skp vs SurA: Spearman r = 0.737, Pearson r = 0.916, Mantel p < 0.0001
+  Skp vs genome: Spearman r = 0.422, Pearson r = 0.809, Mantel p < 0.0001
+  SurA vs genome: Spearman r = 0.447, Pearson r = 0.812, Mantel p < 0.0001
+  Skp vs SurA | genome (partial Mantel): partial r = 0.662, p < 0.0001 (49,999 permutations)
 
-PER-BRANCH CO-DIVERGENCE (genome tree, Fitch)
-===============================================
-Skp vs SurA substitutions ....................: Spearman r = 0.968
-Skp vs genome branch length ..................: Spearman r = 0.891
-SurA vs genome branch length .................: Spearman r = 0.883
-Skp vs SurA | genome rate (partial) ..........: partial r = 0.781
+Per-branch co-divergence (genome tree, Fitch, 55 branches):
+  Skp vs SurA substitutions: Spearman r = 0.975
+  Skp vs genome branch length: Spearman r = 0.903
+  SurA vs genome branch length: Spearman r = 0.919
+  Skp vs SurA | genome rate (partial): partial r = 0.869
 
-IS THE Skp-SurA SIGNAL STRONGER THAN EITHER GENE vs THE GENOME?
-===============================================
-* Patristic: Skp-SurA (0.70) vs Skp-genome (0.42) and SurA-genome (0.42).
-* Per-branch: Skp-SurA (0.97) vs Skp-genome (0.89) and SurA-genome (0.88).
-* Beyond the genome, Skp and SurA still co-vary: partial Mantel r = 0.65 (p = 0.0000); per-branch partial r = 0.78.
-
-FIGURES
-===============================================
-PDF ..........................................: 02_RESULTS/skp_sura_genome_tree_congruence.pdf
-PNG ..........................................: 02_RESULTS/skp_sura_genome_tree_congruence.png
+Is the Skp-SurA signal stronger than either gene vs the genome?
+  Patristic: Skp-SurA (0.74) is higher than both Skp-genome (0.42) and SurA-genome (0.45).
+  Per-branch: Skp-SurA (0.98) is higher than both Skp-genome (0.90) and SurA-genome (0.92).
+  Beyond the genome, Skp and SurA still co-vary significantly (partial Mantel r = 0.66, p < 0.0001; per-branch partial r = 0.87).
 ```
 
 and the following figure:
@@ -1593,12 +1652,9 @@ and the following figure:
 
 But instead of putting this in the manuscript as another Supplementary Figure, we polished it in Inkscape to turn it into a main figure so we can explicitly show the trees in the context of the within-SynGC AAI divergence across all genes to better appreciate the congruence, which ended up looking like this:
 
-{:.warning}
-We were still working this one at the time of writing these lines, so this may not be the very final version.
-
 {% include IMAGE path="images/Figure_6.png" width="80" caption="Comparison of Skp vs SurA vs genome trees. Pairwise tanglegrams display three different comparisons: from left-to-right, (1) the genome tree versus the Skp tree, (2) the Skp tree versus the SurA tree, and (3) SurA tree versus the genome tree. Under each tanglegram, the congruence between the two trees are shown as the patristic-distance (Mantel) and per-branch (Fitch) Spearman correlations. The figure also includes the pangenome subgraphs for the region that encodes Skp and the one that encodes SurA along with within-SynGC average amino acid sequence identity of all genes. The superimposed protein structures show the congruence between AlphaFold2-predicted protein structures for all Skp sequences and all SurA sequences (Figure 6 in our manuscript)." %}
 
-Going back to the reason why we did this analysis at the first place, now we can confidently say the answer appears to be a resounding yes in deed: under the pairwise distance (Mantel) test the Skp and SurA gene trees are about as congruent with each other (Spearman r = 0.70) as the genome tree is with itself across two metrics, and roughly twice as congruent as either gene is with the genome (Skp-genome r = 0.42, SurA-genome r = 0.42). The per-branch substitution test tells the same story (Skp-SurA r = 0.97 vs 0.89 and 0.88 against the genome). Crucially, the excess survives removing the genome: Skp and SurA remain strongly congruent after the genome distance matrix is partialled out (partial Mantel r = 0.66, p = 1e-4), and their per-branch substitutions still co-vary once genome-wide branch length is controlled for (partial r = 0.78). In other words, two divergence valleys with no physical connection in the genome share a genealogy that the genome phylogeny alone does not explain, exactly as expected if a single co-selective regime on the periplasmic chaperone / outer-membrane-protein biogenesis pathway shapes both.
+Going back to the reason why we did this analysis at the first place, now we can confidently say the answer appears to be a resounding yes in deed: under the pairwise distance (Mantel) test the Skp and SurA gene trees are about as congruent with each other (Spearman r = 0.74) as the genome tree is with itself across two metrics, and about 1.6 to 1.8 times as congruent as either gene is with the genome (Skp-genome r = 0.42, SurA-genome r = 0.45). The per-branch substitution test tells the same story (Skp-SurA r = 0.98 vs 0.90 and 0.92 against the genome). Crucially, the excess survives removing the genome: Skp and SurA remain strongly congruent after the genome distance matrix is partialled out (partial Mantel r = 0.66, p < 1e-4), and their per-branch substitutions still co-vary once genome-wide branch length is controlled for (partial r = 0.87). In other words, two divergence valleys with no physical connection in the genome share a genealogy that the genome phylogeny alone does not explain, exactly as expected if a single co-selective regime on the periplasmic chaperone / outer-membrane-protein biogenesis pathway shapes both.
 
 Since we really were pushing the boundaries of space in our manuscript, we included a very short summary of this very big finding towards the end of that section.
 
@@ -1607,19 +1663,29 @@ Since we really were pushing the boundaries of space in our manuscript, we inclu
 But here is one fun note for the curious: The polished figure above includes a distance between the regions that encode Skp and SurA in the pangenome graph. Which is not quite easy to estimate since individual genomes can have different number of genes in between. We came up with that number using this very useful anvi'o program, {% include PROGRAM name="anvi-export-pan-subgraph" %}, which can export a FASTA file for each genome that contributes to a given subgraph between two SynGCs in the larger graph. So, we first used the first SynGC that was downstream to Skp, and the first SynGC that was upstream to SurA, to export the FASTA files from each genome that represented the target region:
 
 ```bash
-anvi-export-pan-subgraph -p 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH.db \
-                         -e 01_DATA/UNDATIPELAGIBACTER-CONTIGS-DBs.txt \
+# activate the anvio-dev environment
+conda deactivate
+conda activate anvio-dev
+
+anvi-export-pan-subgraph -p 01_DATA/Undatipelagibacter/06_PANGRAPH/Undatipelagibacter-PAN-GRAPH.db \
+                         -e 01_DATA/Undatipelagibacter/external-genomes.txt \
                          --graph-nodes GC_00000724_1,GC_00000909_1 \
-                         -o 02_RESULTS/FROM_SUR_A_TO_SKP_REGIONS
+                         -o 01_DATA/Undatipelagibacter/FROM_SUR_A_TO_SKP_REGIONS
 ```
 
 which produced the following terminal output::
 
 ```no-copy
-Pangenome graph database .....................: UNDATIPELAGIBACTER
-Pan graph database ...........................: 01_DATA/UNDATIPELAGIBACTER-PAN-GRAPH.db
+WARNING
+===============================================
+The pan database is being initialized without a genomes storage.
+
+Pan Graph DB ................................................: Initialized: 01_DATA/Undatipelagibacter/06_PANGRAPH/Undatipelagibacter-PAN-GRAPH.db (v. 21)
+Pangenome graph database .....................: Undatipelagibacter
+Pan graph database ...........................: 01_DATA/Undatipelagibacter/06_PANGRAPH/Undatipelagibacter-PAN-GRAPH.db
 Nodes to export ..............................: GC_00000724_1, GC_00000909_1
-Loci .........................................:
+Gene caller ids ..............................: Kept as they are to match the source contigs databases
+Loci .........................................: 
     - 756 to 987 (231 genes) for HIMB122
     - 757 to 994 (237 genes) for HIMB140
     - 785 to 1045 (260 genes) for HIMB1488
@@ -1650,13 +1716,13 @@ Loci .........................................:
     - 725 to 957 (232 genes) for HIMB1765
     - 740 to 961 (221 genes) for HIMB1770
 
-✓ export_pan_subgraph.py took 0:00:16.849956
+✓ export_pan_subgraph.py took 0:07:52.148705
 ```
 
 Then ran the following commandline to sort the exported FASTA files by length to get a sense of the shortest ditsance between the two genes:
 
 ```bash
-for i in 02_RESULTS/FROM_SUR_A_TO_SKP_REGIONS/*fa; do length=$(grep -v '>' $i | wc -c); echo $length; done | sort -n
+for i in 01_DATA/Undatipelagibacter/FROM_SUR_A_TO_SKP_REGIONS/*fa; do length=$(grep -v '>' $i | wc -c); echo $length; done | sort -n
 ```
 
 Which produced the following output:
@@ -1706,7 +1772,7 @@ Here we took advantage of four long-read metagenomic assemblies our group has ge
 
 Two of the first two long-read metagenomes come from the **Hawaiʻi Diel Sampling (HaDS)** project we described [here](https://merenlab.org/data/hads/). We are still working on this dataset, but we made the datasets publicly available and you can download the two station-specific long-read (LR) co-assemblies as anvi'o {% include ARTIFACT name="contigs-db" text="contigs-dbs" %} files from [here](https://doi.org/10.6084/m9.figshare.28784717). The other two are from the **Bermuda Atlantic Time-series Study (BATS)** site. One of them is sampled in March and the other in September, both from 15 m depth. These are MUCH deeply sequenced long-read co-assemblies, and unfortunately they are not publicly available at the time of writing. But we will add a permanent link to them here as soon as they are released, so that this section can be reproduced end to end.
 
-We described all four in a two-column file, `01_DATA/LR-COASSEMBLIES.txt`, using the same format as {% include ARTIFACT name="external-genomes" %} (so if you downloaded the two HaDS assemblies, you can only include those in the file below and reproduce everything else that follows):
+We described all four in a two-column file, `LR-COASSEMBLIES.txt`, using the same format as {% include ARTIFACT name="external-genomes" %}:
 
 |**name**|**contigs_db_path**|
 |:--|:--|
@@ -1715,7 +1781,28 @@ We described all four in a two-column file, `01_DATA/LR-COASSEMBLIES.txt`, using
 |BATS_SEPT|01_DATA/BATS_SEP_015m_61_10.db|
 |BATS_MARC|01_DATA/BATS_MAR_015m_52_09.db|
 
-Together they bring together a massive search space dominated by the BATS assemblies:
+Since only the two HaDS co-assemblies are public, the reproducible workflow downloads these two (about 2 GB each, and about 7 GB each once decompressed) and lists them in `02_RESULTS/LR-COASSEMBLIES.txt`, so that you can reproduce everything that follows for them:
+
+```bash
+# activate the anvio-dev environment
+conda deactivate
+conda activate anvio-dev
+
+mkdir -p 02_RESULTS/HADS-COASSEMBLY
+
+curl -L https://api.figshare.com/v2/file/download/53626511 \
+     -o 02_RESULTS/HADS-COASSEMBLY/xHP1-LR-COASSEMBLY-CONTIGS.db.gz
+gzip -d -f 02_RESULTS/HADS-COASSEMBLY/xHP1-LR-COASSEMBLY-CONTIGS.db.gz
+
+curl -L https://api.figshare.com/v2/file/download/53626514 \
+     -o 02_RESULTS/HADS-COASSEMBLY/STO1-LR-COASSEMBLY-CONTIGS.db.gz
+gzip -d -f 02_RESULTS/HADS-COASSEMBLY/STO1-LR-COASSEMBLY-CONTIGS.db.gz
+
+anvi-script-gen-genomes-file --input-dir 02_RESULTS/HADS-COASSEMBLY \
+                             --output-file 02_RESULTS/LR-COASSEMBLIES.txt
+```
+
+Together the four co-assemblies bring together a massive search space dominated by the BATS assemblies:
 
 |**assembly**|**contigs**|**assembly size**|**coding gene calls**|**COG release**|
 |:--|--:|--:|--:|:--|
@@ -1727,7 +1814,7 @@ Together they bring together a massive search space dominated by the BATS assemb
 
 Note the last column. The two projects were annotated at different times and therefore carry **different COG releases**. But it matters not, as we didn't search for Skp annotations to pull out loci that we may be interested given that an annotation-driven search was going to be biased towards the conserved end of the distribution we are trying to measure.
 
-So we inverted the problem: instead of searching for the Skp gene, we searched for **the neighborhood Skp lives in**, and then took whatever gene sat in the Skp slot regardless of whether anything had annotated it. The locus layout we anchored on is the one from `01_DATA/SKP_LOCUS_MAP.txt`, in genomic coordinate order:
+So we inverted the problem: instead of searching for the Skp gene, we searched for **the neighborhood Skp lives in**, and then took whatever gene sat in the Skp slot regardless of whether anything had annotated it. The locus layout we anchored on is the one from `02_RESULTS/Undatipelagibacter/SKP_LOCUS_MAP.txt`, in genomic coordinate order:
 
 |**LpxI**|**LpxA**|**LpxD**|**FabA**|**[Skp]**|**BamA**|**Dxr**|**CdsA**|**UppS**|
 |:--|:--|:--|:--|:--|:--|:--|:--|:--|
@@ -1738,16 +1825,18 @@ Every flanking position is a conserved, confidently annotated gene. Only the mid
 {:.notice}
 As a sanity check, running the same search strategy against the 29 isolate {% include ARTIFACT name="contigs-db" text="contigs-dbs" %} did recover **29 of 29** Skp genes, one per genome, with no false positives, and the gene caller ids it reports match the Skp gene clusters in the pangenome exactly. As expected, the HMM also recovered all 29 reference proteins.
 
-The HMM insurance may appear as a gatekeeper for diverse Skp sequences, but the 29 reference proteins we used to build id have roughly 25% amino acid identity among themselves, so `hmmbuild` derives a deliberately broad, high-entropy profile that encodes the variability of Skp. Indeed, when we searched against 36.4 million gene calls in our dataset, the Skp genes we ended up accepting scored at a **median E-value of 6e-38**. The very weakest of them at 2e-18, even though the median is only 39% identical to the nearest cultured Skp. We interpret this as "HMM is doing its job, and it is not the limiting factor in this search".
+The HMM insurance may appear as a gatekeeper for diverse Skp sequences, but the 29 reference proteins we used to build it share only about 40% amino acid identity among themselves on average (and as little as 25% between the most distant pairs), so `hmmbuild` derives a deliberately broad, high-entropy profile that encodes the variability of Skp. Indeed, when we searched against 36.4 million gene calls in our dataset, the Skp genes we ended up accepting scored at a **median E-value of 6e-38**. The very weakest of them at 2e-18, even though the median is only 39% identical to the nearest cultured Skp. We interpret this as "HMM is doing its job, and it is not the limiting factor in this search".
 
 Of the **1,431** loci in long-read assmblies that satisfied our stringent synteny criteria, **1,424** also cleared the HMM. All these steps are neatly encapculated in a Python script, [skp_environmental_survey.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/skp_environmental_survey.py),  which makes use of the anvio' API and it exports each surviving locus as an individual {% include ARTIFACT name="contigs-db" %} from the long-read assemblies (an immense power that is brough to you by, anvi'o).
 
-This script can take any number of assemblies, so the same command works whether you have two co-assemblies or twenty as long as your assemblies are listed in `01_DATA/LR-COASSEMBLIES.txt`:
+This script can take any number of assemblies, so the same command works whether you have two co-assemblies or twenty as long as your assemblies are listed in `02_RESULTS/LR-COASSEMBLIES.txt`:
 
 ```bash
-python 00_SCRIPTS/skp_environmental_survey.py -e 01_DATA/LR-COASSEMBLIES.txt \
-                                              -o 02_RESULTS/SKP-ENVIRONMENTAL-LOCI \
-                                              -T 12
+python3 00_SCRIPTS/skp_environmental_survey.py \
+        -e 02_RESULTS/LR-COASSEMBLIES.txt \
+        --reference-skp-alignment 02_RESULTS/Undatipelagibacter/SKP-PHYLOGENETICS/UNDATIPELAGIBACTER_SKP_GENES_AA_RAW.fa \
+        -o 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI \
+        -T 12
 ```
 
 Here are some additional details about how the script works and what it outputs:
@@ -1784,7 +1873,24 @@ loci this run accepts is therefore a floor on the Skp diversity out there, not
 an estimate of it.
 ```
 
-At the end, we kept 89 loci from `HIMB_STO1`, 24 from `HIMB_xHP1`, 534 from `BATS_SEPT` and 777 from `BATS_MARC`, where each one of these loci are as reliable as possible with a median Skp gene lenght of 170 (which ranges between 166 and 173 in the isolates).
+At the end, we kept 89 loci from `HIMB_STO1`, 24 from `HIMB_xHP1`, 534 from `BATS_SEPT` and 777 from `BATS_MARC`, where each one of these loci are as reliable as possible with a median Skp gene lenght of 170 (which ranges between 166 and 172 in the isolates).
+
+If you run the survey with the two public HaDS co-assemblies only, as our reproducible workflow does, you get exactly these 89 and 24 loci. `anvi-script-gen-genomes-file` names the two co-assemblies `STO1-LR-COASSEMBLY` and `xHP1-LR-COASSEMBLY` (rather than `HIMB_STO1` and `HIMB_xHP1`), and the summary of the output looks like this:
+
+```no-copy
+ALL ASSEMBLIES: FROM Skp-LIKE PROTEINS TO ACCEPTED LOCI
+===============================================
+Skp-like proteins (HMM, E < 1e-05) ...........: 1,119
+  ...Bracketed by FabA and BamA ..............: 418 (-701)
+  ...Flank concordance >= 6/8 ................: 202 (-216)
+  ...Skp gene >= 140 aa ......................: 187 (-15)
+  ...Both boundary anchors present (LpxA, Dxr) : 184 (-3)
+  ...No split gene calls .....................: 113 (-71)
+
+ACCEPTED LOCI ................................: 113
+```
+
+Here, 86 likely Skp loci are lost to the assembly-quality filters, 58 of the 113 loci had to be reverse-complemented, and their Skp genes are 144 to 176 amino acids long (median 170). The commands below then build a {% include ARTIFACT name="genomes-storage-db" %} of 113 loci with 679 gene calls (9 of them partial), a pangenome of 29 gene clusters, and a pangenome graph of 30 nodes and 51 edges in a single component.
 
 The 1,424 loci are _close to non-redundant_. **1,209** of them are unique amino acid sequences. Clustered by amino acid identity, and set against the 29 Skp genes from culture:
 
@@ -1801,8 +1907,8 @@ So four long-read metagenomes, filtered as harshly as we knew how, yielded somew
 We moved on to see some of these results in action. We generated a {% include ARTIFACT name="genomes-storage-db" %} from the 1,424 loci, which is the first step in building a pangenome:
 
 ```bash
-anvi-gen-genomes-storage -e 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI.txt \
-                         -o 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db \
+anvi-gen-genomes-storage -e 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI.txt \
+                         -o 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db \
                          --force-overwrite
 ```
 
@@ -1816,7 +1922,7 @@ Number of non-coding gene calls ..............: 0
 Then we built the pangenome itself. Anvi'o complained that 1,424 genomes is far more than its pangenomics workflow is designed for. And since in our case each 'genome' is a six-gene locus rather than an actual genome, we told anvi'o to proceed anyway:
 
 ```bash
-anvi-pan-genome -g 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db \
+anvi-pan-genome -g 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db \
                 -n SKP-ENV-LOCI \
                 -T 12 \
                 --force-overwrite \
@@ -1826,10 +1932,10 @@ anvi-pan-genome -g 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db \
 The pangneome found 132 gene clusters across six synteny positions. We continued to build a pangenome graph:
 
 ```bash
-anvi-pan-genome-graph -p 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-PAN.db \
-                      -g 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db \
-                      -e 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI.txt \
-                      -o 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-PAN-GRAPH.db \
+anvi-pan-genome-graph -p 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-PAN.db \
+                      -g 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db \
+                      -e 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI.txt \
+                      -o 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-PAN-GRAPH.db \
                       --force-overwrite \
                       --min-line-pair-hits 3
 ```
@@ -1854,11 +1960,11 @@ All 1,424 loci fused into a **single component** of 136 nodes with no orphans an
 Once the pangenome graph was ready, we visualized it:
 
 ```bash
-anvi-display-pan-graph -p 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-PAN-GRAPH.db \
-                       -g 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db
+anvi-display-pan-graph -p 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-PAN-GRAPH.db \
+                       -g 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db
 ```
 
-Displaying that first graph turned out to be the a useful quality check as it revealed a small number of loci that ran odd connections through the upstream half of the backbone. We inspected these oddities by hand, and removed the lines matcing to the following eleven from `02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI.txt`:
+Displaying that first graph turned out to be the a useful quality check as it revealed a small number of loci that ran odd connections through the upstream half of the backbone. We inspected these oddities by hand, and removed the lines matcing to the following eleven from `02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI.txt`:
 
 ```no-copy
 BATS_SEPT_4867286     BATS_SEPT_10197987    BATS_MARC_10652962
@@ -1867,17 +1973,96 @@ BATS_SEPT_10452227    BATS_SEPT_2852192     BATS_MARC_2199368
 BATS_SEPT_5891458     HIMB_xHP1_768388
 ```
 
+In the HaDS-only run, the last one is the locus `xHP1_LR_COASSEMBLY_768388` (the only locus with seven genes rather than six). Our `run.sh` stops at the first graph, before this manual curation.
+
 And then recalculated re-generated the genomes storage, pangenome, and pangenome graph using the same commands above, and visualized the final graph again (with [these settings](images/skp_environmental_pangenome_graph_settings.png) in case you are really interested in reproducing the exact same figure):
 
 ```bash
-anvi-display-pan-graph -p 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-PAN-GRAPH.db \
-                       -g 02_RESULTS/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db
+anvi-display-pan-graph -p 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-PAN-GRAPH.db \
+                       -g 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/SKP-ENV-LOCI-GENOMES.db
 ```
-{% include IMAGE path="images/skp_environmental_pangenome_graph.png" width="80" caption="The final pangenome graph, built from the 1,413 environmental Skp loci that survived manual inspection. With the eleven artefact-carrying loci removed, the LpxA-to-Dxr backbone runs clean and every parallel path through the graph is a genuine Skp variant. Find it here in SVG." %}
+{% include IMAGE path="images/skp_environmental_pangenome_graph.png" width="80" caption="The final pangenome graph, built from the 1,413 environmental Skp loci that survived manual inspection. With the eleven artefact-carrying loci removed, the LpxA-to-Dxr backbone runs clean and every parallel path through the graph is a genuine Skp variant." %}
 
 Something fascinating, but not surprising, at all.
 
 ## Closing notes
+
+At the end of the workflow, your work directory looks like this:
+
+```
+.
+├── 00_SCRIPTS
+├── 01_DATA
+│   ├── Atlantikopelagibacter         (the same layout as Undatipelagibacter,
+│   ├── Coralipelagibacter             without FROM_SUR_A_TO_SKP_REGIONS)
+│   ├── Fontibacterium
+│   ├── Pelagibacter
+│   ├── Undatipelagibacter
+│   │   ├── 00_LOGS
+│   │   ├── 01_FASTA
+│   │   ├── 02_CONTIGS
+│   │   ├── 03_PAN
+│   │   ├── 04_DIAMOND
+│   │   ├── 05_ANI
+│   │   ├── 06_PANGRAPH
+│   │   ├── 07_SUMMARY
+│   │   ├── FROM_SUR_A_TO_SKP_REGIONS
+│   │   ├── external-genomes.txt
+│   │   ├── fasta-all.txt
+│   │   ├── fasta-selected.txt
+│   │   ├── fasta.txt
+│   │   ├── fna
+│   │   ├── identical-genomes.txt
+│   │   └── selected-genomes.txt
+│   └── Xanthinipelagibacter
+├── 02_RESULTS
+│   ├── GENESxSYNGCs_combined.txt
+│   ├── HADS-COASSEMBLY
+│   ├── LR-COASSEMBLIES.txt
+│   ├── PVR
+│   ├── REGIONS_combined.txt
+│   ├── SYNGCs_combined.txt
+│   └── Undatipelagibacter
+│       ├── ALPHAPROTEOBACTERIAL_SCGs
+│       ├── PAN-SUMMARY
+│       ├── SIMILARITY-PER-POSITION
+│       ├── SKP-ENVIRONMENTAL-LOCI
+│       ├── SKP-EXTENDED-LOCI
+│       ├── SKP-PHYLOGENETICS
+│       ├── SKP_COIMPORT_CFML
+│       ├── SKP_COIMPORT_TRACTS.txt
+│       ├── SKP_GENOMEWIDE_CODIVERGENCE_NULL.txt
+│       ├── SKP_LOCUS_ALIGNED.fa
+│       ├── SKP_LOCUS_MAP.txt
+│       ├── SURA-PHYLOGENETICS
+│       ├── UNDATIPELAGIBACTER-PHYLOGENOMICS
+│       ├── UNDATIPELAGIBACTER_SKP_GENES_AA_UNALIGNED.fa
+│       ├── UNDATIPELAGIBACTER_SURA_GENES_AA_UNALIGNED.fa
+│       ├── conversion_summary.txt
+│       ├── conversion_summary_sankey.{png,svg}
+│       ├── cvs_continuity.{png,svg}
+│       ├── functional_distribution_by_artifact.{png,svg}
+│       ├── functional_distribution_clustering.{png,svg}
+│       ├── functional_distribution_hellinger.txt
+│       ├── functional_distribution_hellinger_per_genome.txt
+│       ├── functional_distribution_null.txt
+│       ├── functional_distribution_stack.txt
+│       ├── gene_clusters_summary.txt
+│       ├── metrics_clustering.{png,svg}
+│       ├── metrics_clustering_cvs.{png,svg}
+│       ├── regions_summary.txt
+│       ├── sequence_similarity_per_region.txt
+│       ├── similarity_per_position.{png,svg}
+│       ├── skp_genome_phylogenetic_congruence.{png,svg}
+│       ├── skp_operon_coimport_control.{png,svg}
+│       ├── skp_operon_coselection.{png,svg}
+│       ├── skp_operon_recombination.{png,svg}
+│       ├── skp_operon_recombination_breakpoints.{png,svg}
+│       ├── skp_sura_genome_tree_congruence.{png,svg}
+│       └── synteny_gene_clusters_summary.txt
+├── README.md
+└── run.sh
+```
 
 If you ran into something that did not behave as described, please open an issue on the [anvi'o GitHub repository](https://github.com/merenlab/anvio/issues) or leave a comment below; both are read regularly and bug reports help us improve the tooling for everyone.
 
