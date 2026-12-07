@@ -1,5 +1,6 @@
 ---
 layout: publications
+title: Publications
 modified: 2026-10-29
 comments: false
 image:
