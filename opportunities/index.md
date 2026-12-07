@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Opportunities
-modified: 2026-03-10
+modified: 2026-12-07
 comments: false
 footer_bar: false
 ---
@@ -13,6 +13,24 @@ Our group is based at the [Helmholtz Institute for Functional Marine Biodiversit
 We study microbial life by combining our expertise in microbial ecology and computation, and make our [tools and resources](https://anvio.org) available to the community.
 
 We are a diverse group of scientists with backgrounds in computer science, microbiology, ecology, and biogeochemistry, and we welcome applicants from all disciplines who are interested in studying marine systems and agree with the contents of our [Lab Culture and Expectations](/culture/).
+
+<div class="extra-info" markdown="1">
+
+<span class="extra-info-header">We are hiring a Ph.D. student! (deadline: 18 January 2027)</span>
+
+We are looking for a new PhD student to join our group as a part of the [Doctoral Researchers Cohort II](https://www.theoceanfloor.de/en/opportunities/doctoral-researchers-cohort-II.html) of the [Ocean Floor Excellence Cluster](https://www.theoceanfloor.de/en/) (a joint initiative of the University of Bremen and the University of Oldenburg funded by the German Excellence Strategy).
+
+The cluster recruits PhD students as a cohort across 13 projects, and offers four-year positions along with a comprehensive qualification program, interdisciplinary exchange, and research stays at partner institutions.
+
+Our project, **[Worlds Within a Subsample: Resolving the Spatial Scale at Which the Ocean Floor Transforms Carbon](https://www.theoceanfloor.de/en/opportunities/doctoral-researchers-cohort-II/EXC2-01.html)**, is one of the cohort projects that will be co-supervised by Meren and Kai-Uwe Hinrichs ([MARUM](https://www.marum.de/), University of Bremen). In this project we will aim to address this deceptively simple question: at what spatial scale can a volume of marine sediment be treated as metabolically uniform?
+
+To pursue this question in the context of Guaymas Basin hydrothermal sediments (which shows striking turnover of microbial communities across just a few millimeters; see [Groninga et al. 2026](https://doi.org/10.1111/1462-2920.70227)), we will use deep long-read sequencing of metagenomes, reconstruct the genomic landscape of these sediments at sub-millimeter resolutions, integrate it with lipidomic and porewater geochemistry data, and test whether such fine-scale structure is unique to high-energy interfaces or a general feature of the ocean floor.
+
+The PhD student will be based in our group at HIFMB in Oldenburg, with research stays at MARUM in Bremen. We are looking for someone with a M.Sc. (or equivalent) in bioinformatics, computational biology, microbiology, microbial ecology, marine or environmental sciences, biogeochemistry, physics, computer science, or a related field, who has a computational mindset, curiosity about sediment chemistry, and enthusiasm for open and reproducible science. Experience with programming, the command line, HPC, 'omics, or anvi'o is a plus, but not a requirement.
+
+Applications are accepted **exclusively** through the [online application portal](https://jobs.uol.de/datenabfrage/exc_theoceanfloor_doctoral_researcher_cohort_II) (please do not send your application to Meren or Kai via e-mail). Please see the [project description](https://www.theoceanfloor.de/en/opportunities/doctoral-researchers-cohort-II/EXC2-01.html) for all details, and feel free to reach out to Meren with scientific questions about the project.
+
+</div>
 
 ## Visiting Scientists
 
