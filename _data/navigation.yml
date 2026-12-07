@@ -26,4 +26,5 @@
 
 - title: Opportunities
   url: /opportunities/
+  badge: new  # shows an animated badge next to the link; delete this line to remove it
   style: "color: #9e6ebd;"
