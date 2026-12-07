@@ -305,6 +305,51 @@ details {
   }
 }
 
+/* Animated badge for nav links (set `badge:` in _data/navigation.yml) */
+.nav-badge {
+  position: relative;
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #9e6ebd;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: bold;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: super;
+  animation: nav-badge-wiggle 4s ease-in-out infinite;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #9e6ebd;
+    z-index: -1;
+    animation: nav-badge-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes nav-badge-ping {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  80%, 100% { transform: scale(1.9); opacity: 0; }
+}
+
+@keyframes nav-badge-wiggle {
+  0%, 86%, 100% { transform: rotate(0); }
+  88% { transform: rotate(-10deg); }
+  91% { transform: rotate(10deg); }
+  94% { transform: rotate(-6deg); }
+  97% { transform: rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-badge, .nav-badge::after { animation: none; }
+}
+
 /* Mobile nav toggle */
 .nav .navtoogle {
   font-size: 1.25rem;
