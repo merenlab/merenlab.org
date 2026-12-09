@@ -329,3 +329,26 @@
     inst: Alfred Wegener Institute, Helmholtz Centre for Polar and Marine Research
     inst_link: https://awi.de
     current: true
+
+- alias: chiara
+  name: Chiara Vanni
+  name_as_author: Chiara Vanni
+  phd: true
+  tenure_start: 12/2026
+  role: Post-doctoral Scientist
+  email: cvanni@marum.de
+  orcid: 0000-0002-1124-11476
+  github: ChiaraVanni
+  linkedin: chiara-vanni-40209a139
+  avatar: bio-chiara.jpg
+  address: MARUM - Center for Marine Environmental Sciences, University of Bremen, Leobener Str. 8, 28359 Bremen, Germany
+  bio: "I am a biologist and bioinformatician specialising in ancient DNA from marine sediments (sedaDNA). I study past microbial communities and explore how they responded to environmental change over geological timescales."
+  affiliations:
+    - title: Post-doctoral Scientist
+      inst: MARUM - Center for Marine Environmental Sciences
+      inst_link: https://www.marum.de
+      current: true
+    - title: PhD student
+      inst: Max Planck Institute for Marine Microbiology
+      inst_link: https://www.mpi-bremen.de
+      current: false
