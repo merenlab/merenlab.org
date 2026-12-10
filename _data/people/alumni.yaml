@@ -27,6 +27,8 @@
   nick_name: Raïssa
   tenure_start: 03/2025
   tenure_end: 04/2026
+  last_current_info_check: 2026
+  current_info: "a Researcher working at the Science Policy Interface at the Helmholtz Institute for Functional Marine Biodiversity (HIFMB) in Oldenburg, Germany"
   role: Post-doctoral Scientist
   email: raissa.meyer@hifmb.de
   twitter: raissameyer
@@ -62,7 +64,7 @@
   tenure_start: 10/2022
   tenure_end: 02/2025
   last_current_info_check: 2026
-  current_info: "a Software Engineer at Automation Factory GmbH"
+  current_info: "a Software Engineer at <a href=https://www.automation-factory.net/>Automation Factory GmbH</a>"
   contributions: "Mete worked on improving anvi'o interactive interfaces by finetuning existing features or adding new ones. Some of his work, especially on how to display and work with phylogenetic trees made anvi'o much more suitable for such applications"
   role: Scientific Programmer
   twitter: metehaansever
@@ -248,8 +250,8 @@
   name_as_author: Joseph M Runde
   tenure_start: 07/2018
   tenure_end: 07/2020
-  current_info: an Assistant Professor at the <a href="https://www.luriechildrens.org/">Lurie Children's Hospital</a>, <a href="https://www.northwestern.edu/">Northwestern University</a>
-  last_current_info_check: 2023
+  current_info: an Associate Professor of Pediatrics at the <a href="https://www.feinberg.northwestern.edu/">Feinberg School of Medicine</a>, <a href="https://www.northwestern.edu/">Northwestern University</a>
+  last_current_info_check: 2026
   contributions: In addition to serving as a Physician Researcher at the University of Chicago Medicine, Joe joined our group to study with us the microbial community dynamics in Chron's disease during Exclusive Enteral Nutrition therapy. His dedication and passion had a huge influence on our lab culture and dynamics
   role: Physician Researcher
   email: jrunde1@gmail.com
@@ -262,7 +264,7 @@
   tenure_start: 10/2016
   tenure_end: 02/2020
   current_info: Associate Director of Computational Biology at <a href="https://www.immunai.com/">Immunai</a>
-  last_current_info_check: 2024
+  last_current_info_check: 2026
   contributions: Throughout his studies of the human oral cavity microbiome and its enigmatic members via genome-resolved metagenomics, he served the community with his open code and tutorials. Alon, <a href="https://twitter.com/merenbey/status/1223038960789872646" target="_blank">the very first graduate student to join our group</a>, dramatically influenced the trajectory of our science
   name: Alon Shaiber
   name_as_author: Alon Shaiber
@@ -282,8 +284,8 @@
   name_as_author: Özcan C Esen
   tenure_start: 02/2016
   tenure_end: 02/2020
-  current_info:
-  last_current_info_check:
+  current_info: a Senior AI engineer at <a href="https://galytix.com/">Galytix</a>
+  last_current_info_check: 2026
   contributions: Ozcan worked on anvi'o since it was nothing more than an idea, and has been one of the most prolific developers of it during the last five years. His remarkable contributions to the interactive capabilities of anvi'o has always been a critical component of the platform, and will continue to help many life scientists who use anvi'o
   role: Programmer
   email: ozcanesen@gmail.com
@@ -321,8 +323,8 @@
   linkedin: quentin-clayssen-398360139
   twitter: ClayssenQ
   avatar: bio-quentin.jpg
-  current_info: a Bioinformatician at <a href="https://www.dnascript.com/">DNA Script</a>
-  last_current_info_check: 2024
+  current_info: a Bioinformatician at the <a href="https://genomic-cancer-medicine.unimelb.edu.au/">Collaborative Centre for Genomic Cancer Medicine</a>, a joint venture between the University of Melbourne and the Peter MacCallum Cancer Centre
+  last_current_info_check: 2026
   contributions: He contributed to the development of an anvi'o framework for <a href="http://merenlab.org/2019/10/08/anvio-scg-taxonomy/">the rapid determination of genome taxonomy</a>
   bio: "I am a microbiologist and a bioinformatician in training interested in metagenomics. I currently am focusing on approaches for rapid placement of metagenome-assembled genomes into the tree of life."
 
@@ -334,7 +336,7 @@
   twitter: sonnytmlee
   tenure_end: 05/2018
   current_info: an Associate Professor of Microbial Ecology (<a href="http://www.the-lee-lab.com" target="_blank">http://www.the-lee-lab.com</a>) at the Kansas State University, Division of Biology
-  last_current_info_check: 2024
+  last_current_info_check: 2026
   contributions: He took the responsibility of leading the Fecal Microbiota Transplantation work in our lab. Sonny also was the driving force behind setting up the wet-lab component of our group
   role: Post-doctoral Scientist
   email: leet1@uchicago.edu
@@ -348,7 +350,7 @@
   tenure_start: 07/2016
   tenure_end: 10/2016
   current_info: a Principal Associate and a Senior Software Engineer <a href="https://en.wikipedia.org/wiki/Capital_One">Capital One</a>
-  last_current_info_check: 2024
+  last_current_info_check: 2026
   contributions: He contributed to the development of tRNA-seq tools, a project that bridged Meren's and <a href="https://scholar.google.com/citations?user=R5nkatMAAAAJ&hl=en">Tao Pan</a>'s interests
   role: Summer Student
   avatar: bio-steven.png
@@ -362,7 +364,7 @@
   tenure_start: 10/2015
   tenure_end: 05/2018
   current_info: a <a href="http://www.cnrs.fr/en">CNRS</a> scientist at the <a href="http://jacob.cea.fr/drf/ifrancoisjacob/Pages/Departements/Genoscope.aspx">Genoscope</a> in France
-  last_current_info_check: 2024
+  last_current_info_check: 2026
   contributions: He contributed to the development of anvi'o and its application to the ocean and gut metagenomes. Tom was the very first member of our lab, and Meren and Tom have spent lots of time together thinking about new ways to make sense of metagenomic data
   role: Post-doctoral Scientist
   email: tom.o.delmont@gmail.com
