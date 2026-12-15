@@ -227,7 +227,7 @@ If you run `run.sh` afterwards, it does not build the pangenome graphs again, si
 The file `run.sh` contains all commands on this page in the order we ran them, except for the setup steps above: it needs both conda environments, `anvio-dev` and `henoch_et_al_2026`, and does not create them. So once both environments exist and the genomes or our databases are in `01_DATA`, you can also run the entire workflow in one go instead of following the sections below step by step (starting from the genomes, this will take a while, since it annotates 56 genomes and builds six pangenome graphs; either way, it also downloads two long-read co-assemblies of about 2 GB each). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
 
 ```bash
-bash run.sh
+bash run.sh 2>&1 | tee run.log
 ```
 
 ## Building the pangenome graphs
