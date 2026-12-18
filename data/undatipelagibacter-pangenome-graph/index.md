@@ -1,7 +1,7 @@
 ---
 layout: page
 title: A reproducible workflow for Henoch et al, 2026
-modified: 2026-12-01
+modified: 2026-12-18
 excerpt: "A bioinformatics workflow for our study on the *Undatipelagibacter* pangenome graph"
 comments: true
 authors: [alex, meren]
@@ -71,7 +71,7 @@ Reproduce our study requires a few simple steps to set things up, which will not
 
 This reproducible workflow assumes that you have access to a conda enviornment for the development version of anvi'o (`anvio-dev`), which you can install via [https://anvio.org/install/](https://anvio.org/install/#development-version).
 
-In addition to `anvio-dev`, the reproducible workflow requires a *second conda environment*, since some of the tools used below (such as `holoviews`) are not native to the anvio environment. To keep the two environments separate (so that the anvi'o stack stays intact and isolated from the analysis stack that is only used for downstream plotting and statistics), please run the following commands to generate a second conda enviornment. You need both environments, whether you follow the guide one step at a time or run the complete workflow in a single command with `run.sh`:
+In addition to `anvio-dev`, the reproducible workflow requires a *second conda environment*, since some of the tools used below (such as `holoviews`) are not native to the anvio environment. To keep the two environments separate (so that the anvi'o stack stays intact and isolated from the analysis stack that is only used for downstream plotting and statistics), please run the following commands to generate a second conda enviornment:
 
 ```bash
 # make sure you are not in the anvi'o environment:
@@ -83,11 +83,20 @@ conda create -y -n henoch_et_al_2026 -c conda-forge -c bioconda \
         holoviews matplotlib seaborn pandas numpy scipy biopython scikit-learn tqdm ruptures diptest dendropy famsa clonalframeml
 ```
 
-At this stage, when you run `conda env list` on your terminal, you should see an output that includes at least the following two items:
+The [comparison with PPanGGOLiN](#comparing-variable-regions-with-ppanggolin) at the end of the workflow needs a *third conda environment*. We keep PPanGGOLiN separate as well, since installing it into `henoch_et_al_2026` would downgrade `numpy` and `pandas`, which all other analyses use:
+
+```bash
+# create a third environment for PPanGGOLiN
+conda create -y -n ppanggolin -c conda-forge -c bioconda \
+        ppanggolin=2.3.3
+```
+
+You need all three environments, whether you follow the guide one step at a time or run the complete workflow in a single command with `run.sh`. At this stage, when you run `conda env list` on your terminal, you should see an output that includes at least the following three items:
 
 ```bash
 anvio-dev                /[some path to]/miniconda3/envs/anvio-dev
 henoch_et_al_2026        /[some path to]/miniconda3/envs/henoch_et_al_2026
+ppanggolin               /[some path to]/miniconda3/envs/ppanggolin
 ```
 
 If that is the case, you are ready to clone the repository of our ad-hoc scripts. For this, you can simply run the following command, which will generate a new directory in your home folder:
@@ -122,6 +131,8 @@ At this stage, your working directory structure should look like this:
 │   ├── metrics_clustering.py
 │   ├── pgg_figures.py
 │   ├── pgg_tables.py
+│   ├── ppanggolin_comparison.py
+│   ├── ppanggolin_export_inputs.py
 │   ├── pvr_finder.py
 │   ├── similarity_per_position.py
 │   ├── skp_environmental_survey.py
@@ -224,7 +235,7 @@ If you run `run.sh` afterwards, it does not build the pangenome graphs again, si
 
 ### Running the entire workflow in one go
 
-The file `run.sh` contains all commands on this page in the order we ran them, except for the setup steps above: it needs both conda environments, `anvio-dev` and `henoch_et_al_2026`, and does not create them. So once both environments exist and the genomes or our databases are in `01_DATA`, you can also run the entire workflow in one go instead of following the sections below step by step (starting from the genomes, this will take a while, since it annotates 56 genomes and builds six pangenome graphs; either way, it also downloads two long-read co-assemblies of about 2 GB each). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
+The file `run.sh` contains all commands on this page in the order we ran them, except for the setup steps above: it needs all three conda environments, `anvio-dev`, `henoch_et_al_2026` and `ppanggolin`, and does not create them. So once the three environments exist and the genomes or our databases are in `01_DATA`, you can also run the entire workflow in one go instead of following the sections below step by step (starting from the genomes, this will take a while, since it annotates 56 genomes and builds six pangenome graphs; either way, it also downloads two long-read co-assemblies of about 2 GB each). Please note that `run.sh` runs every step, so it generates every file of the workflow anew and overwrites the ones you already have, including the phylogenetic trees that come with the repository. The only exception are the pangenome graphs you downloaded in the quick start, which it does not build again:
 
 ```bash
 bash run.sh 2>&1 | tee run.log
@@ -1985,6 +1996,154 @@ anvi-display-pan-graph -p 02_RESULTS/Undatipelagibacter/SKP-ENVIRONMENTAL-LOCI/S
 
 Something fascinating, but not surprising, at all.
 
+## Comparing variable regions with PPanGGOLiN
+
+[PPanGGOLiN](https://github.com/labgem/PPanGGOLiN) ([Gautreau et al. 2020](https://doi.org/10.1371/journal.pcbi.1007732)) also turns a pangenome into a graph of gene families and their neighborhoods. It sorts the gene families into a persistent, a shell, and a cloud partition, and its method panRGP ([Bazin et al. 2020](https://doi.org/10.1093/bioinformatics/btaa792)) uses this graph to predict *regions of genomic plasticity* (RGPs) in every genome. RGPs that sit between the same persistent genes in different genomes form a *spot*. To find RGPs, panRGP scores stretches of genes: every non-persistent gene adds one point, and every persistent gene subtracts three. With the default settings, a stretch becomes an RGP if it scores at least four points and is at least 3,000 bp long.
+
+To compare the RGPs with our variable regions (VRs), we gave PPanGGOLiN exactly the input of the *Undatipelagibacter* pangenome graph: the 29 reoriented genomes, their anvi'o gene calls, and the anvi'o gene clusters. This way, the two approaches differ only in how they find variable regions, and every gene can be compared one to one. The script [ppanggolin_export_inputs.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/ppanggolin_export_inputs.py) writes this input from the contigs databases and the pan-db, which it reads directly, without anvi'o. Its outputs are:
+
+* a GFF3 file per genome with every coding gene call and the genome sequence,
+* the list of these files for `ppanggolin --anno`,
+* the gene clusters for `ppanggolin --clusters`, and
+* a table that links PPanGGOLiN's gene IDs to the anvi'o gene calls.
+
+Since our genomes are complete, circular chromosomes, `--circular` marks their contigs as circular:
+
+```bash
+# activate the ppanggolin environment
+conda deactivate
+conda activate ppanggolin
+
+mkdir -p 02_RESULTS/Undatipelagibacter/PPANGGOLIN
+
+python3 00_SCRIPTS/ppanggolin_export_inputs.py \
+        -e 01_DATA/Undatipelagibacter/external-genomes.txt \
+        -p 01_DATA/Undatipelagibacter/03_PAN/Undatipelagibacter-PAN.db \
+        -d 02_RESULTS/Undatipelagibacter/PPANGGOLIN/INPUT \
+        --circular
+```
+
+```no-copy
+Exported 43990 coding gene calls of 29 genomes to /[some path to]/02_RESULTS/Undatipelagibacter/PPANGGOLIN/INPUT (circular contigs): 43961 in 3604 gene clusters of the pangenome, 29 in none (one family each).
+```
+
+The 29 gene calls in no gene cluster are one per genome, and the pangenome graph keeps them as `GC_UNKNOWN`. To keep the gene order identical to the graph, each of them becomes a gene family of its own.
+
+Next, `ppanggolin all` runs every step of PPanGGOLiN on our gene clusters: the partitions, RGPs, spots and modules. Then `ppanggolin write_genomes --table` writes one table per genome that lists the family, partition, RGP and spot of every gene. `HDF5_USE_FILE_LOCKING=FALSE` turns off the file locking of the HDF5 library, which some file systems do not support. It does not change the results:
+
+```bash
+ppanggolin --version > 02_RESULTS/Undatipelagibacter/PPANGGOLIN/ppanggolin_version.txt
+
+HDF5_USE_FILE_LOCKING=FALSE ppanggolin all \
+        --anno 02_RESULTS/Undatipelagibacter/PPANGGOLIN/INPUT/genomes_anno.list \
+        --clusters 02_RESULTS/Undatipelagibacter/PPANGGOLIN/INPUT/gene_clusters.tsv \
+        -o 02_RESULTS/Undatipelagibacter/PPANGGOLIN/OUTPUT \
+        -c 12 \
+        -f
+
+HDF5_USE_FILE_LOCKING=FALSE ppanggolin write_genomes \
+        -p 02_RESULTS/Undatipelagibacter/PPANGGOLIN/OUTPUT/pangenome.h5 \
+        --table \
+        -o 02_RESULTS/Undatipelagibacter/PPANGGOLIN/GENOME_TABLES \
+        -f
+```
+
+At the end of its output, `ppanggolin all` summarizes the pangenome:
+
+```no-copy
+Content:
+    Genes: 43990
+    Genomes: 29
+    Families: 3633
+    Edges: 4466
+    Persistent:
+        Family_count: 1298
+        min_genomes_frequency: 0.83
+        max_genomes_frequency: 1.0
+        sd_genomes_frequency: 0.02
+        mean_genomes_frequency: 0.99
+    Shell:
+        Family_count: 166
+        min_genomes_frequency: 0.28
+        max_genomes_frequency: 0.83
+        sd_genomes_frequency: 0.18
+        mean_genomes_frequency: 0.5
+    Cloud:
+        Family_count: 2169
+        min_genomes_frequency: 0.03
+        max_genomes_frequency: 0.28
+        sd_genomes_frequency: 0.05
+        mean_genomes_frequency: 0.06
+    Number_of_partitions: 3
+    RGP: 340
+    Spots: 51
+```
+
+Finally, the script [ppanggolin_comparison.py](https://github.com/merenlab/Henoch_et_al_2026_pangenome_graphs/blob/main/00_SCRIPTS/ppanggolin_comparison.py) matches every gene call of the pangenome graph with its PPanGGOLiN gene. A gene counts as variable in the graph if it lies in a VR, and in PPanGGOLiN if it lies in an RGP. The script compares the two at the level of genes and regions. For every locus given with `--locus`, it also reports whether PPanGGOLiN finds it. We used the three loci of this study: the PVR (region 32), Skp (region 152), and SurA (region 232):
+
+```bash
+# activate the henoch_et_al_2026 environment
+conda deactivate
+conda activate henoch_et_al_2026
+
+python3 00_SCRIPTS/ppanggolin_comparison.py \
+        -g 02_RESULTS/GENESxSYNGCs_combined.txt \
+        -s 02_RESULTS/SYNGCs_combined.txt \
+        --species Undatipelagibacter \
+        -m 02_RESULTS/Undatipelagibacter/PPANGGOLIN/INPUT/gene_map.tsv \
+        -t 02_RESULTS/Undatipelagibacter/PPANGGOLIN/GENOME_TABLES/table \
+        -d 02_RESULTS/Undatipelagibacter/PPANGGOLIN/COMPARISON \
+        --locus PVR=32 \
+        --locus Skp=152 \
+        --locus SurA=232
+```
+
+```no-copy
+Removed 886 gene calls in 42 'rna' SynGCs.
+Genes: 43990, in VRs 8755, in RGPs 4878, in both 4755
+  Jaccard 0.536 (per genome 0.422-0.681); 54.3% of the VR genes are in RGPs, 97.5% of the RGP genes in VRs
+  vr_only: cloud 704, persistent 2356, shell 940
+  rgp_only: cloud 2, persistent 121
+  vr_only by run: persistent 2356, run_below_3000_bp 28, run_below_4_genes 1616
+  vr_only persistent: 2356 genes; 2230 in 85 accessory gene clusters absent from 1-5 of 29 genomes (SynGCs: accessory 2175, rearrangement 55), 126 in core gene clusters (SynGCs: rearrangement 99, duplication 27)
+VRs: 172, with any gene in an RGP 65, with >= 50% of their genes in RGPs 46
+RGPs: 340, with >= 50% of their genes in VRs 340, touching more than one VR 77, touching none 0
+PVR (region 32): 1590 genes in 29 genomes, 1590 in RGPs (29 genomes, 29 RGPs, spots spot_3:29), partitions cloud:1508,shell:81,persistent:1
+Skp (region 152): 29 genes in 29 genomes, 0 in RGPs (0 genomes, 0 RGPs, spots -), partitions cloud:29
+SurA (region 232): 59 genes in 29 genomes, 0 in RGPs (0 genomes, 0 RGPs, spots -), partitions shell:33,cloud:26
+Tables written to 02_RESULTS/Undatipelagibacter/PPANGGOLIN/COMPARISON
+```
+
+At the level of genes, the two sets overlap with a Jaccard index of 0.54. Nearly every RGP gene is also in a VR (97.5%, 4,755 of 4,878), but only about half of the VR genes are in an RGP (54%, 4,755 of 8,755). Almost all of this difference comes from two rules of RGP detection:
+
+* **RGPs are built from non-persistent genes.** PPanGGOLiN calls 2,356 VR genes persistent. Of these, 2,230 belong to 85 accessory gene clusters that are absent from one to five genomes, which PPanGGOLiN still counts as persistent (its persistent families occur in 83% to 100% of the genomes). The other 126 are core genes that the pangenome graph places in VRs because they are rearranged (99) or duplicated (27). PPanGGOLiN keeps one node per gene family and counts them as persistent like every other core gene.
+* **RGPs need at least four consecutive non-persistent genes** to reach a score of four. 1,616 VR genes lie in shorter stretches, and 28 more lie in stretches shorter than 3,000 bp.
+
+As a result, 107 of the 172 VRs contain no RGP gene at all, and 46 have at least half of their genes in RGPs. Every one of the 340 RGPs has at least half of its genes in VRs. 77 RGPs span more than one VR. 70 of them do so by including a few backbone genes between two VRs, since an RGP tolerates persistent genes at a cost of three points each. These RGPs also hold 84 of the 121 persistent RGP genes outside VRs.
+
+For the three loci of this study, PPanGGOLiN finds the following:
+
+|**locus**|**graph region**|**gene calls**|**gene calls in RGPs**|**PPanGGOLiN partitions of the gene calls**|
+|:--|--:|--:|--:|:--|
+|PVR|32|1,590|1,590|cloud 1,508, shell 81, persistent 1|
+|Skp|152|29|0|cloud 29|
+|SurA|232|59|0|shell 33, cloud 26|
+
+PPanGGOLiN finds the PVR completely, as one RGP per genome, and these 29 RGPs form a single spot. PPanGGOLiN numbers its spots anew in every run, so this spot may have another number in your run; all other numbers stay the same. PPanGGOLiN does not find Skp or SurA in any genome:
+
+* **Skp** is a single gene per genome. Since the Skp sequences fall into 12 gene clusters, each cluster occurs in only one to seven genomes and belongs to the cloud. A single gene can not reach the minimum score of an RGP.
+* **SurA** lies in stretches of only two to three non-persistent genes, which are also below the minimum.
+
+In other words, the small variable loci at the center of this study are too small for RGPs by design, while the pangenome graph resolves each of them as a VR of its own.
+
+The folder `02_RESULTS/Undatipelagibacter/PPANGGOLIN/COMPARISON` holds the tables behind these numbers:
+
+* `PPANGGOLIN_GENES.txt`: one row per gene;
+* `PPANGGOLIN_GENE_OVERLAP.txt`: the overlap per genome;
+* `PPANGGOLIN_DISCORDANT_GENES.txt`: the genes that only one method finds, by category;
+* `PPANGGOLIN_VARIABLE_REGIONS.txt` and `PPANGGOLIN_RGPS.txt`: one row per VR and per RGP;
+* `PPANGGOLIN_KNOWN_LOCI.txt` and `PPANGGOLIN_KNOWN_LOCI_GENOMES.txt`: the loci, and the loci per genome.
+
 ## Closing notes
 
 At the end of the workflow, your work directory looks like this:
@@ -2025,6 +2184,7 @@ At the end of the workflow, your work directory looks like this:
 │   └── Undatipelagibacter
 │       ├── ALPHAPROTEOBACTERIAL_SCGs
 │       ├── PAN-SUMMARY
+│       ├── PPANGGOLIN
 │       ├── SIMILARITY-PER-POSITION
 │       ├── SKP-ENVIRONMENTAL-LOCI
 │       ├── SKP-EXTENDED-LOCI
